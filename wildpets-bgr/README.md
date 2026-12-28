@@ -50,11 +50,6 @@ Anda juga bisa mengunggah folder ini ke Netlify, Vercel, GitHub Pages, atau memb
 2. Isi `GEMINI_API_KEY` dengan API key dari Google AI Studio.
 3. Jalankan ulang `node server.mjs`. Status pada header chat **minPets** otomatis berubah ke mode Gemini AI.
 
-## Akun Login Admin (Simulasi LocalStorage)
-
-- Username default: `admin`
-- Kata sandi default: `wildpets2026`
-- Kata sandi dapat diganti di tab **Profil & Kontak**.
 
 > Catatan keamanan: LocalStorage cocok untuk simulasi/prototipe atau pengelolaan lokal. Jika website akan dipakai publik di internet dengan keamanan penuh, pindahkan penyimpanan data dan login admin ke backend atau Supabase Auth.
 
