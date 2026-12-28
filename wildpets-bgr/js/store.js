@@ -161,16 +161,6 @@
     return { ok: false, error: "Email atau kata sandi Supabase salah." };
   }
 
-    // 2. Fallback login lokal (username: admin)
-    const cred = await getCredentials();
-    const inputHash = await sha256(cleanPass);
-    if (cleanUser.toLowerCase() === cred.username.toLowerCase() && inputHash === cred.passHash) {
-      sessionStorage.setItem(AUTH_KEY, JSON.stringify({ user: cred.username, at: Date.now(), mode: "local" }));
-      return { ok: true };
-    }
-    return { ok: false, error: "Username/email atau kata sandi salah." };
-  }
-
   async function updatePassword(currentPassword, newPassword) {
     const cred = await getCredentials();
     const curHash = await sha256(String(currentPassword || ""));
