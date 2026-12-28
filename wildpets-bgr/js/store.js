@@ -140,18 +140,26 @@
     const cleanUser = String(username || "").trim();
     const cleanPass = String(password || "");
 
-    // 1. Jika memasukkan email dan Supabase aktif, gunakan Supabase Auth
-    if (cleanUser.includes("@") && typeof supabaseClient !== "undefined") {
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: cleanUser,
-        password: cleanPass
-      });
-      if (!error && data && data.user) {
-        sessionStorage.setItem(AUTH_KEY, JSON.stringify({ user: data.user.email, at: Date.now(), mode: "supabase" }));
-        return { ok: true };
-      }
-      return { ok: false, error: "Email atau kata sandi Supabase salah." };
+    if (!cleanUser.includes("@")) {
+      return { ok: false, error: "Gunakan email admin Supabase untuk login." };
     }
+
+    if (typeof supabaseClient === "undefined") {
+      return { ok: false, error: "Koneksi Supabase belum siap." };
+    }
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: cleanUser,
+      password: cleanPass
+    });
+
+    if (!error && data && data.user) {
+      sessionStorage.setItem(AUTH_KEY, JSON.stringify({ user: data.user.email, at: Date.now(), mode: "supabase" }));
+      return { ok: true };
+    }
+
+    return { ok: false, error: "Email atau kata sandi Supabase salah." };
+  }
 
     // 2. Fallback login lokal (username: admin)
     const cred = await getCredentials();
