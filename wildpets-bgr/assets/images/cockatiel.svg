@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="Placeholder foto Cockatiel - unggah foto asli di halaman Admin">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1C473A"/>
+      <stop offset="100%" stop-color="#0F2A23"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="400" cy="285" r="158" fill="none" stroke="#CAA24A" stroke-width="4" stroke-opacity="0.72"/>
+  <circle cx="400" cy="285" r="142" fill="#0F2A23" fill-opacity="0.38"/>
+  <g fill="#F9EFD6" transform="translate(306 144) scale(1.12)">
+    <path d="M98 16c6 12 10 26 9 40 8-14 19-25 32-30-6 14-9 26-7 39 10-8 21-13 33-14-9 10-15 20-18 32 10 7 16 19 16 32 0 11-4 21-10 30l24 8c5 2 6 8 3 12-4 5-11 7-18 6l-19-3c-8 22-24 44-45 60l14 48c2 6-2 12-8 13-6 1-11-3-13-9l-14-44c-11 5-22 8-33 10l-16 32c-3 6-10 7-15 4-5-3-7-10-4-15l14-29c-14-6-23-20-21-38 2-20 12-40 27-57 12-14 27-26 42-35-4-19 2-41 16-58 4-5 11-4 13 2z"/>
+    <circle cx="118" cy="112" r="6" fill="#0F2A23"/>
+    <circle cx="102" cy="126" r="10" fill="#CAA24A"/>
+  </g>
+</svg>

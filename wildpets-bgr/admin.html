@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | wildpets.bgr</title>
+  <link rel="icon" type="image/jpeg" href="assets/wildpets-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <main class="login-shell" id="loginView">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="login-brand">
+        <img src="assets/wildpets-logo.jpg" alt="Logo wildpets.bgr" width="54" height="54">
+        <div>
+          <h1 id="loginTitle">Admin wildpets.bgr</h1>
+          <p>Kelola katalog, caresheet, kontak, dan FAQ minPets</p>
+        </div>
+      </div>
+
+      <div class="demo-note">
+        <strong>Akun awal simulasi LocalStorage:</strong><br>
+        Username: <code>admin</code> &nbsp;|&nbsp; Kata sandi: <code>wildpets2026</code><br>
+        Anda dapat mengganti kata sandi setelah masuk di tab Profil &amp; Kontak. Untuk produksi publik, hubungkan ke autentikasi server/Supabase.
+      </div>
+
+      <div id="loginError" class="toast toast--err" role="alert" hidden></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" autocomplete="username" required placeholder="Masukkan username">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Kata sandi</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Masukkan kata sandi">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-gold" style="flex: 1;">Masuk Dashboard</button>
+          <a href="index.html" class="btn btn-outline">Kembali</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div class="admin-shell" id="adminView" hidden>
+    <header class="admin-header">
+      <div class="admin-header__inner">
+        <a href="index.html" class="admin-brand">
+          <img src="assets/wildpets-logo.jpg" alt="Logo wildpets.bgr" width="40" height="40">
+          <div>
+            <strong>wildpets.bgr</strong>
+            <span>Dashboard Admin</span>
+          </div>
+        </a>
+        <div class="admin-header__actions">
+          <a href="index.html" class="btn btn-outline-light">Lihat Website</a>
+          <button type="button" class="btn btn-outline-light" id="resetDataBtn">Reset Data Awal</button>
+          <button type="button" class="btn btn-gold" id="logoutBtn">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div id="adminToast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <nav class="admin-tabs" role="tablist" aria-label="Menu pengelolaan admin">
+        <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-tab="animals">Katalog Hewan</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="caresheets">Panduan Caresheet</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="profile">Profil &amp; Kontak</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="faqs">FAQ minPets</button>
+      </nav>
+
+      <!-- Tab 1: Katalog Hewan -->
+      <section class="admin-panel" id="panel-animals" role="tabpanel">
+        <div class="summary-strip" id="animalSummary"></div>
+
+        <div class="section-bar">
+          <h2>Daftar Katalog Hewan</h2>
+          <button type="button" class="btn btn-gold" id="newAnimalBtn">Tambah Hewan Baru</button>
+        </div>
+
+        <div class="card" id="animalFormCard" hidden>
+          <h3 id="animalFormTitle">Tambah Hewan Baru</h3>
+          <form id="animalForm">
+            <input type="hidden" id="animalId">
+            <div class="form-grid">
+              <div class="field">
+                <label for="animalName">Nama Hewan *</label>
+                <input id="animalName" type="text" required placeholder="Contoh: Sugar Glider">
+              </div>
+              <div class="field">
+                <label for="animalSci">Nama Ilmiah</label>
+                <input id="animalSci" type="text" placeholder="Contoh: Petaurus breviceps">
+              </div>
+              <div class="field">
+                <label for="animalCategory">Kategori *</label>
+                <select id="animalCategory" required>
+                  <option value="Mamalia">Mamalia</option>
+                  <option value="Gliridae">Gliridae</option>
+                  <option value="Reptil">Reptil</option>
+                  <option value="Rodentia">Rodentia</option>
+                  <option value="Aves">Aves</option>
+                  <option value="Amfibi">Amfibi</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="animalMorph">Morph / Jenis *</label>
+                <input id="animalMorph" type="text" required placeholder="Contoh: Classic Grey (Joey)">
+              </div>
+              <div class="field">
+                <label for="animalAge">Umur *</label>
+                <input id="animalAge" type="text" required placeholder="Contoh: 2,5 bulan">
+              </div>
+              <div class="field">
+                <label for="animalGender">Jenis Kelamin *</label>
+                <select id="animalGender" required>
+                  <option value="Jantan">Jantan</option>
+                  <option value="Betina">Betina</option>
+                  <option value="Unsex">Unsex</option>
+                  <option value="Sepasang">Sepasang</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="animalPrice">Harga (Rupiah) *</label>
+                <input id="animalPrice" type="number" min="0" step="1000" required placeholder="450000">
+              </div>
+              <div class="field">
+                <label for="animalStatus">Status Stok *</label>
+                <select id="animalStatus" required>
+                  <option value="Tersedia">Tersedia</option>
+                  <option value="Booked">Booked</option>
+                  <option value="Terjual">Terjual</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="animalCaresheet">Tautkan Caresheet</label>
+                <select id="animalCaresheet"></select>
+              </div>
+              <div class="field">
+                <label for="animalImageUrl">URL / Path Foto</label>
+                <input id="animalImageUrl" type="text" placeholder="assets/images/sugar-glider.jpg">
+              </div>
+              <div class="field span-2">
+                <label for="animalImageFile">Atau Upload Foto dari Perangkat</label>
+                <input id="animalImageFile" type="file" accept="image/*">
+                <span class="field-hint">Gambar otomatis dikecilkan agar muat disimpan di LocalStorage browser.</span>
+                <img id="animalImagePreview" class="image-preview" alt="Pratinjau foto hewan" hidden>
+              </div>
+              <div class="field span-2">
+                <label for="animalDesc">Deskripsi Lengkap *</label>
+                <textarea id="animalDesc" required placeholder="Kondisi makan, karakter, adaptasi kandang..."></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-forest">Simpan Hewan</button>
+              <button type="button" class="btn btn-outline" id="cancelAnimalBtn">Batal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hewan</th>
+                <th>Kategori</th>
+                <th>Umur / Sex</th>
+                <th>Harga</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="animalTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Tab 2: Panduan Caresheet -->
+      <section class="admin-panel" id="panel-caresheets" role="tabpanel" hidden>
+        <div class="section-bar">
+          <h2>Daftar Panduan Caresheet</h2>
+          <button type="button" class="btn btn-gold" id="newCsBtn">Tambah Caresheet Baru</button>
+        </div>
+
+        <div class="card" id="csFormCard" hidden>
+          <h3 id="csFormTitle">Tambah Caresheet</h3>
+          <form id="csForm">
+            <input type="hidden" id="csId">
+            <div class="form-grid">
+              <div class="field">
+                <label for="csSpecies">Nama Spesies *</label>
+                <input id="csSpecies" type="text" required placeholder="Contoh: Sugar Glider">
+              </div>
+              <div class="field">
+                <label for="csSci">Nama Ilmiah</label>
+                <input id="csSci" type="text" placeholder="Contoh: Petaurus breviceps">
+              </div>
+              <div class="field">
+                <label for="csCategory">Kategori *</label>
+                <input id="csCategory" type="text" required placeholder="Mamalia / Gliridae / Reptil / Aves...">
+              </div>
+              <div class="field">
+                <label for="csDifficulty">Tingkat Kesulitan</label>
+                <input id="csDifficulty" type="text" placeholder="Pemula / Menengah">
+              </div>
+              <div class="field span-2">
+                <label for="csImage">URL / Path Foto Caresheet</label>
+                <input id="csImage" type="text" placeholder="assets/images/sugar-glider.jpg">
+              </div>
+              <div class="field span-2">
+                <label for="csSummary">Ringkasan Singkat *</label>
+                <textarea id="csSummary" required></textarea>
+              </div>
+              <div class="field">
+                <label for="csMinSize">Setup: Ukuran Minimal Kandang *</label>
+                <textarea id="csMinSize" required></textarea>
+              </div>
+              <div class="field">
+                <label for="csSubstrate">Setup: Substrat / Alas</label>
+                <textarea id="csSubstrate"></textarea>
+              </div>
+              <div class="field">
+                <label for="csTemp">Setup: Suhu Ideal</label>
+                <input id="csTemp" type="text">
+              </div>
+              <div class="field">
+                <label for="csHumidity">Setup: Kelembapan</label>
+                <input id="csHumidity" type="text">
+              </div>
+              <div class="field span-2">
+                <label for="csLighting">Setup: Pencahayaan &amp; Aksesoris</label>
+                <textarea id="csLighting"></textarea>
+              </div>
+              <div class="field">
+                <label for="csMainDiet">Nutrisi: Pakan Utama *</label>
+                <textarea id="csMainDiet" required></textarea>
+              </div>
+              <div class="field">
+                <label for="csTreats">Nutrisi: Pakan Selingan</label>
+                <textarea id="csTreats"></textarea>
+              </div>
+              <div class="field">
+                <label for="csSupplements">Nutrisi: Suplemen / Kalsium</label>
+                <textarea id="csSupplements"></textarea>
+              </div>
+              <div class="field">
+                <label for="csSchedule">Nutrisi: Jadwal Makan</label>
+                <textarea id="csSchedule"></textarea>
+              </div>
+              <div class="field span-2">
+                <label for="csAvoid">Nutrisi: Pantangan</label>
+                <textarea id="csAvoid"></textarea>
+              </div>
+              <div class="field">
+                <label for="csDaily">Perawatan Harian</label>
+                <textarea id="csDaily"></textarea>
+              </div>
+              <div class="field">
+                <label for="csWeekly">Perawatan Mingguan</label>
+                <textarea id="csWeekly"></textarea>
+              </div>
+              <div class="field">
+                <label for="csHandling">Cara Handling</label>
+                <textarea id="csHandling"></textarea>
+              </div>
+              <div class="field">
+                <label for="csHealthy">Tanda Hewan Sehat</label>
+                <textarea id="csHealthy"></textarea>
+              </div>
+              <div class="field span-2">
+                <label for="csSick">Tanda Hewan Sakit</label>
+                <textarea id="csSick"></textarea>
+              </div>
+              <div class="field span-2">
+                <label for="csTips">Tips Pemula (pisahkan tiap tips dengan baris baru)</label>
+                <textarea id="csTips" rows="4"></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-forest">Simpan Caresheet</button>
+              <button type="button" class="btn btn-outline" id="cancelCsBtn">Batal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="list-stack" id="csList"></div>
+      </section>
+
+      <!-- Tab 3: Profil & Kontak Usaha -->
+      <section class="admin-panel" id="panel-profile" role="tabpanel" hidden>
+        <div class="card">
+          <h3>Profil Usaha &amp; Kontak Bogor</h3>
+          <form id="profileForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="profBrand">Nama Brand</label>
+                <input id="profBrand" type="text" required>
+              </div>
+              <div class="field">
+                <label for="profTagline">Tagline</label>
+                <input id="profTagline" type="text">
+              </div>
+              <div class="field span-2">
+                <label for="profHeroTitle">Judul Hero Utama</label>
+                <input id="profHeroTitle" type="text" required>
+              </div>
+              <div class="field span-2">
+                <label for="profHeroSub">Subjudul Hero</label>
+                <textarea id="profHeroSub"></textarea>
+              </div>
+              <div class="field span-2">
+                <label for="profAnnouncement">Teks Strip Atas</label>
+                <input id="profAnnouncement" type="text">
+              </div>
+              <div class="field">
+                <label for="profWaNumber">Nomor WhatsApp (format 628xxx)</label>
+                <input id="profWaNumber" type="text" required placeholder="6281234567890">
+              </div>
+              <div class="field">
+                <label for="profWaDisplay">Tampilan Nomor WA di Website</label>
+                <input id="profWaDisplay" type="text" required placeholder="0812-3456-7890">
+              </div>
+              <div class="field">
+                <label for="profIgHandle">Handle Instagram</label>
+                <input id="profIgHandle" type="text" placeholder="@wildpets.bgr">
+              </div>
+              <div class="field">
+                <label for="profIgUrl">Link Instagram</label>
+                <input id="profIgUrl" type="url" placeholder="https://instagram.com/wildpets.bgr">
+              </div>
+              <div class="field span-2">
+                <label for="profAddress">Alamat Bogor</label>
+                <input id="profAddress" type="text" required>
+              </div>
+              <div class="field span-2">
+                <label for="profHours">Jam Operasional</label>
+                <input id="profHours" type="text" required>
+              </div>
+              <div class="field span-2">
+                <label for="profAbout1">Paragraf Profil 1</label>
+                <textarea id="profAbout1"></textarea>
+              </div>
+              <div class="field span-2">
+                <label for="profAbout2">Paragraf Profil 2</label>
+                <textarea id="profAbout2"></textarea>
+              </div>
+              <div class="field span-2">
+                <label for="profShipping">Info Pengiriman / COD</label>
+                <textarea id="profShipping"></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-forest">Simpan Profil Usaha</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Ganti Kata Sandi Admin (Demo LocalStorage)</h3>
+          <form id="passwordForm">
+            <div class="form-grid">
+              <div class="field">
+                <label for="curPass">Kata Sandi Lama</label>
+                <input id="curPass" type="password" required>
+              </div>
+              <div class="field">
+                <label for="newPass">Kata Sandi Baru (min. 6 karakter)</label>
+                <input id="newPass" type="password" minlength="6" required>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-outline">Perbarui Kata Sandi</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab 4: Pengetahuan / FAQ minPets -->
+      <section class="admin-panel" id="panel-faqs" role="tabpanel" hidden>
+        <div class="section-bar">
+          <h2>Pengetahuan &amp; FAQ minPets</h2>
+          <button type="button" class="btn btn-gold" id="newFaqBtn">Tambah FAQ Baru</button>
+        </div>
+
+        <div class="card" id="faqFormCard" hidden>
+          <h3 id="faqFormTitle">Tambah FAQ</h3>
+          <form id="faqForm">
+            <input type="hidden" id="faqId">
+            <div class="field">
+              <label for="faqQuestion">Pertanyaan *</label>
+              <input id="faqQuestion" type="text" required placeholder="Contoh: Apakah bisa cicil atau DP?">
+            </div>
+            <div class="field">
+              <label for="faqKeywords">Kata Kunci (pisahkan dengan koma) *</label>
+              <input id="faqKeywords" type="text" required placeholder="dp, cicil, booking, bayar">
+            </div>
+            <div class="field">
+              <label for="faqAnswer">Jawaban minPets *</label>
+              <textarea id="faqAnswer" required></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-forest">Simpan FAQ</button>
+              <button type="button" class="btn btn-outline" id="cancelFaqBtn">Batal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="list-stack" id="faqList"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/store.js" defer></script>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>
