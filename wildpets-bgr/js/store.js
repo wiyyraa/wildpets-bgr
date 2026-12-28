@@ -1,10 +1,9 @@
-// Client-side persistence layer backed by LocalStorage so admin edits appear immediately on the public site.
+// Persistence layer: LocalStorage cache + Supabase online sync
 (function () {
   const STORAGE_KEY = "wildpets_bgr_store_v1";
   const AUTH_KEY = "wildpets_bgr_admin_session_v1";
   const CRED_KEY = "wildpets_bgr_admin_cred_v1";
 
-  // Default SHA-256 hash of "wildpets2026" for the demo admin gate.
   const DEFAULT_USERNAME = "admin";
   const DEFAULT_PASS_PLAIN = "wildpets2026";
 
@@ -23,6 +22,19 @@
     return "https://wa.me/" + clean + "?text=" + encodeURIComponent(message);
   }
 
+  function validateStoreData(parsed) {
+    if (!parsed || !parsed.profile || !Array.isArray(parsed.animals) || !Array.isArray(parsed.caresheets)) {
+      return null;
+    }
+    if (!Array.isArray(parsed.faqs)) {
+      parsed.faqs = deepClone(window.WILDPETS_DEFAULT_DATA.faqs);
+    }
+    if (!Array.isArray(parsed.categories)) {
+      parsed.categories = deepClone(window.WILDPETS_DEFAULT_DATA.categories);
+    }
+    return parsed;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -31,16 +43,8 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
         return { data: seed, error: null };
       }
-      const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.profile || !Array.isArray(parsed.animals) || !Array.isArray(parsed.caresheets)) {
-        throw new Error("Format penyimpanan lokal tidak valid.");
-      }
-      if (!Array.isArray(parsed.faqs)) {
-        parsed.faqs = deepClone(window.WILDPETS_DEFAULT_DATA.faqs);
-      }
-      if (!Array.isArray(parsed.categories)) {
-        parsed.categories = deepClone(window.WILDPETS_DEFAULT_DATA.categories);
-      }
+      const parsed = validateStoreData(JSON.parse(raw));
+      if (!parsed) throw new Error("Format penyimpanan lokal tidak valid.");
       return { data: parsed, error: null };
     } catch (err) {
       return {
@@ -50,9 +54,31 @@
     }
   }
 
+  // Ambil data terbaru dari Supabase dan simpan ke cache lokal
+  async function syncFromCloud() {
+    if (typeof window.loadWildpetsFromSupabase !== "function") return null;
+    try {
+      const cloudData = await window.loadWildpetsFromSupabase();
+      const valid = validateStoreData(cloudData);
+      if (valid) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
+        return valid;
+      }
+    } catch (err) {
+      console.warn("Gagal sinkronisasi dari Supabase:", err);
+    }
+    return null;
+  }
+
   function save(nextData) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
+      // Kirim perubahan ke Supabase di latar belakang
+      if (typeof window.saveWildpetsToSupabase === "function") {
+        window.saveWildpetsToSupabase(nextData).then(function (ok) {
+          if (ok) console.log("Data berhasil tersimpan ke Supabase!");
+        });
+      }
       return { ok: true, error: null };
     } catch (err) {
       return {
@@ -89,7 +115,6 @@
         .map(function (b) { return b.toString(16).padStart(2, "0"); })
         .join("");
     }
-    // Simple non-crypto fallback only for environments without SubtleCrypto (e.g. insecure local preview).
     let hash = 0;
     for (let i = 0; i < text.length; i += 1) {
       hash = ((hash << 5) - hash) + text.charCodeAt(i);
@@ -103,9 +128,7 @@
     if (raw) {
       try {
         return JSON.parse(raw);
-      } catch (e) {
-        // Fall back to default credentials when stored record is unreadable.
-      }
+      } catch (e) {}
     }
     return {
       username: DEFAULT_USERNAME,
@@ -114,13 +137,30 @@
   }
 
   async function login(username, password) {
+    const cleanUser = String(username || "").trim();
+    const cleanPass = String(password || "");
+
+    // 1. Jika memasukkan email dan Supabase aktif, gunakan Supabase Auth
+    if (cleanUser.includes("@") && typeof supabaseClient !== "undefined") {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: cleanUser,
+        password: cleanPass
+      });
+      if (!error && data && data.user) {
+        sessionStorage.setItem(AUTH_KEY, JSON.stringify({ user: data.user.email, at: Date.now(), mode: "supabase" }));
+        return { ok: true };
+      }
+      return { ok: false, error: "Email atau kata sandi Supabase salah." };
+    }
+
+    // 2. Fallback login lokal (username: admin)
     const cred = await getCredentials();
-    const inputHash = await sha256(String(password || ""));
-    if (String(username || "").trim().toLowerCase() === cred.username.toLowerCase() && inputHash === cred.passHash) {
-      sessionStorage.setItem(AUTH_KEY, JSON.stringify({ user: cred.username, at: Date.now() }));
+    const inputHash = await sha256(cleanPass);
+    if (cleanUser.toLowerCase() === cred.username.toLowerCase() && inputHash === cred.passHash) {
+      sessionStorage.setItem(AUTH_KEY, JSON.stringify({ user: cred.username, at: Date.now(), mode: "local" }));
       return { ok: true };
     }
-    return { ok: false, error: "Username atau kata sandi salah." };
+    return { ok: false, error: "Username/email atau kata sandi salah." };
   }
 
   async function updatePassword(currentPassword, newPassword) {
@@ -147,6 +187,9 @@
   }
 
   function logout() {
+    if (typeof supabaseClient !== "undefined") {
+      supabaseClient.auth.signOut().catch(function () {});
+    }
     sessionStorage.removeItem(AUTH_KEY);
   }
 
@@ -178,9 +221,19 @@
     });
   }
 
+  // Otomatis tarik data terbaru dari Supabase saat website dibuka
+  if (typeof window.loadWildpetsFromSupabase === "function") {
+    syncFromCloud().then(function (cloudData) {
+      if (cloudData) {
+        window.dispatchEvent(new CustomEvent("wildpets:cloud-synced", { detail: cloudData }));
+      }
+    });
+  }
+
   window.WildpetsStore = {
     STORAGE_KEY: STORAGE_KEY,
     load: load,
+    syncFromCloud: syncFromCloud,
     save: save,
     reset: reset,
     syncCategories: syncCategories,
