@@ -49,6 +49,16 @@
       .replace(/'/g, "&#39;");
   }
 
+  function resolveImageSrc(item, collectionKey) {
+    const raw = String((item && item.image) || "").trim();
+    if (raw && !/^blob:/i.test(raw)) return raw;
+    const defaults = window.WILDPETS_DEFAULT_DATA && window.WILDPETS_DEFAULT_DATA[collectionKey];
+    const match = Array.isArray(defaults)
+      ? defaults.find(function (entry) { return entry.id && entry.id === item.id; })
+      : null;
+    return (match && match.image) || "assets/images/sugar-glider.jpg";
+  }
+
   function statusClass(status) {
     const s = String(status || "").toLowerCase();
     if (s === "tersedia") return "status-badge status-badge--tersedia";
@@ -161,7 +171,7 @@
         '<div class="animal-card-reveal"' + revealAttrs + ">" +
           '<article class="animal-card">' +
             '<div class="animal-card__media">' +
-              '<img src="' + escapeHtml(animal.image) + '" alt="' + escapeHtml(animal.name + " morph " + animal.morph) + '" width="800" height="600" loading="lazy">' +
+              '<img src="' + escapeHtml(resolveImageSrc(animal, "animals")) + '" alt="' + escapeHtml(animal.name + " morph " + animal.morph) + '" width="800" height="600" loading="lazy">' +
               '<span class="' + statusClass(animal.status) + '">' + escapeHtml(animal.status) + "</span>" +
             "</div>" +
             '<div class="animal-card__body">' +
@@ -194,7 +204,7 @@
 
     el("modalContent").innerHTML =
       '<div class="modal-media">' +
-        '<img src="' + escapeHtml(animal.image) + '" alt="' + escapeHtml(animal.name + " morph " + animal.morph) + '" width="800" height="600">' +
+        '<img src="' + escapeHtml(resolveImageSrc(animal, "animals")) + '" alt="' + escapeHtml(animal.name + " morph " + animal.morph) + '" width="800" height="600">' +
       "</div>" +
       '<div class="modal-body">' +
         '<span class="' + statusClass(animal.status) + '">' + escapeHtml(animal.status) + "</span>" +
@@ -276,7 +286,7 @@
       const active = c.id === current.id ? " is-active" : "";
       return (
         '<button type="button" class="species-tile' + active + '" data-cs-select="' + escapeHtml(c.id) + '" aria-pressed="' + (c.id === current.id ? "true" : "false") + '">' +
-          '<img src="' + escapeHtml(c.image || "assets/images/sugar-glider.jpg") + '" alt="' + escapeHtml(c.speciesName) + '" width="400" height="300" loading="lazy">' +
+          '<img src="' + escapeHtml(resolveImageSrc(c, "caresheets")) + '" alt="' + escapeHtml(c.speciesName) + '" width="400" height="300" loading="lazy">' +
           '<span class="species-tile__scrim">' +
             '<span class="species-tile__name">' + escapeHtml(c.speciesName) + "</span>" +
             '<span class="species-tile__cat">' + escapeHtml(c.category) + "</span>" +
@@ -291,7 +301,7 @@
 
     reader.innerHTML =
       '<div class="cs-header">' +
-        '<img src="' + escapeHtml(current.image || "assets/images/sugar-glider.jpg") + '" alt="' + escapeHtml("Panduan perawatan " + current.speciesName) + '" class="cs-header__img" width="480" height="360" loading="lazy">' +
+        '<img src="' + escapeHtml(resolveImageSrc(current, "caresheets")) + '" alt="' + escapeHtml("Panduan perawatan " + current.speciesName) + '" class="cs-header__img" width="480" height="360" loading="lazy">' +
         "<div>" +
           '<div class="cs-meta">' +
             '<span class="cs-tag">' + escapeHtml(current.category) + "</span>" +

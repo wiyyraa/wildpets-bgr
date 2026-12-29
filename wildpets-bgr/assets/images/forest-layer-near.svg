@@ -1,31 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
   <defs>
     <linearGradient id="leafDark" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0a2019"/>
-      <stop offset="100%" stop-color="#030e0b"/>
+      <stop offset="0%" stop-color="#124234"/>
+      <stop offset="55%" stop-color="#08271d"/>
+      <stop offset="100%" stop-color="#03110c"/>
+    </linearGradient>
+    <linearGradient id="leafMid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f5c48"/>
+      <stop offset="58%" stop-color="#0d3327"/>
+      <stop offset="100%" stop-color="#04160f"/>
     </linearGradient>
     <linearGradient id="leafEdge" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#caa24a" stop-opacity=".18"/>
-      <stop offset="45%" stop-color="#46755f" stop-opacity=".12"/>
+      <stop offset="0%" stop-color="#d8b463" stop-opacity=".36"/>
+      <stop offset="48%" stop-color="#63b294" stop-opacity=".26"/>
       <stop offset="100%" stop-color="#0a2019" stop-opacity="0"/>
     </linearGradient>
-    <filter id="softLeaf" x="-15%" y="-15%" width="130%" height="130%">
-      <feGaussianBlur stdDeviation="1.6"/>
-    </filter>
+    <linearGradient id="leafVein" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7fc4a9" stop-opacity=".4"/>
+      <stop offset="100%" stop-color="#7fc4a9" stop-opacity="0"/>
+    </linearGradient>
   </defs>
 
   <!-- Fine hanging vines -->
-  <g fill="none" stroke="#06150f" stroke-linecap="round" opacity=".78">
-    <path d="M60 0 C40 190 92 320 64 520 C48 620 74 720 58 820" stroke-width="7"/>
-    <path d="M262 0 C282 130 246 240 272 372 C290 462 264 532 278 610" stroke-width="4"/>
-    <path d="M1540 0 C1562 180 1508 322 1538 512 C1552 604 1528 720 1544 842" stroke-width="8"/>
-    <path d="M1350 0 C1330 122 1366 226 1342 360 C1328 442 1348 508 1338 596" stroke-width="4"/>
-    <path d="M1444 0 C1456 110 1432 214 1450 330" stroke-width="3"/>
-    <path d="M150 0 C164 104 138 198 154 306" stroke-width="3"/>
+  <g fill="none" stroke="#3b8a6e" stroke-linecap="round" opacity=".52">
+    <path d="M60 0 C40 190 92 320 64 520 C48 620 74 720 58 820" stroke-width="6"/>
+    <path d="M262 0 C282 130 246 240 272 372 C290 462 264 532 278 610" stroke-width="3"/>
+    <path d="M1540 0 C1562 180 1508 322 1538 512 C1552 604 1528 720 1544 842" stroke-width="6"/>
+    <path d="M1350 0 C1330 122 1366 226 1342 360 C1328 442 1348 508 1338 596" stroke-width="3"/>
+    <path d="M1450 0 C1462 110 1438 214 1454 330" stroke-width="2.5"/>
+    <path d="M152 0 C166 104 140 198 156 306" stroke-width="2.5"/>
   </g>
 
   <!-- Left foreground tropical foliage -->
-  <g filter="url(#softLeaf)" fill="url(#leafDark)" opacity=".94">
+  <g fill="url(#leafDark)">
     <path d="M-30 1120 C10 900 70 760 170 630 C140 790 150 910 214 1040 C150 1000 96 1030 44 1090 Z"/>
     <path d="M-10 720 C40 560 150 440 310 360 C252 470 222 570 236 676 C166 624 88 654 26 730 Z"/>
     <path d="M-30 470 C30 350 120 268 238 214 C202 296 190 370 210 448 C146 398 68 414 12 482 Z"/>
@@ -33,10 +40,25 @@
     <path d="M-20 1000 C100 940 220 950 320 1020 C210 1004 112 1020 30 1080 Z"/>
     <path d="M182 420 C210 318 288 228 398 176 C358 256 346 324 366 398 C306 350 242 372 198 438 Z"/>
     <path d="M260 760 C272 654 330 560 430 494 C396 574 390 642 414 714 C362 668 306 690 274 768 Z"/>
+    <path d="M-20 240 C60 154 170 130 276 166 C208 192 158 238 130 298 C84 264 30 254 -20 240 Z"/>
+    <path d="M-10 60 C90 8 208 14 300 74 C226 88 164 122 124 172 C72 126 28 96 -10 60 Z"/>
+  </g>
+  <g fill="url(#leafMid)" opacity=".72">
+    <path d="M-10 720 C40 560 150 440 310 360 C238 448 196 550 206 656 C144 606 68 636 2 706 Z"/>
+    <path d="M110 910 C140 760 228 650 352 572 C284 668 250 760 272 858 C214 806 158 838 118 926 Z"/>
+    <path d="M-20 240 C60 154 170 130 276 166 C198 192 146 236 116 292 C72 258 26 248 -20 240 Z"/>
+    <path d="M182 420 C210 318 288 228 398 176 C330 246 296 320 302 392 C254 344 204 364 190 442 Z"/>
+  </g>
+  <!-- Leaf midribs / veins on left -->
+  <g fill="none" stroke="url(#leafVein)" stroke-linecap="round" stroke-width="3">
+    <path d="M196 442 C196 380 202 322 228 270"/>
+    <path d="M120 874 C190 758 270 676 344 620"/>
+    <path d="M32 690 C96 590 176 506 278 446"/>
+    <path d="M-4 420 C58 348 128 296 216 264"/>
   </g>
 
   <!-- Right foreground tropical foliage -->
-  <g filter="url(#softLeaf)" fill="url(#leafDark)" opacity=".95">
+  <g fill="url(#leafDark)">
     <path d="M1640 1120 C1590 880 1520 730 1408 600 C1444 774 1440 900 1378 1042 C1446 1000 1508 1032 1562 1094 Z"/>
     <path d="M1620 740 C1566 570 1450 446 1284 362 C1348 476 1380 580 1364 690 C1436 634 1518 666 1582 744 Z"/>
     <path d="M1640 470 C1578 352 1486 268 1368 212 C1406 296 1420 372 1398 452 C1464 400 1544 418 1608 488 Z"/>
@@ -44,18 +66,42 @@
     <path d="M1620 1004 C1502 944 1384 954 1282 1024 C1394 1006 1494 1024 1578 1084 Z"/>
     <path d="M1402 416 C1372 312 1292 222 1182 170 C1224 252 1238 322 1218 396 C1278 348 1342 370 1386 438 Z"/>
     <path d="M1318 760 C1304 652 1244 558 1144 492 C1180 574 1186 642 1162 716 C1214 668 1270 690 1302 770 Z"/>
+    <path d="M1620 240 C1540 154 1430 130 1324 166 C1392 192 1442 238 1470 298 C1516 264 1570 254 1620 240 Z"/>
+    <path d="M1610 58 C1510 8 1392 14 1300 74 C1374 88 1436 122 1476 172 C1528 126 1572 96 1610 58 Z"/>
+  </g>
+  <g fill="url(#leafMid)" opacity=".72">
+    <path d="M1620 740 C1566 570 1450 446 1284 362 C1358 448 1404 550 1396 658 C1458 608 1532 638 1598 710 Z"/>
+    <path d="M1486 906 C1452 754 1360 642 1234 564 C1302 668 1336 760 1314 858 C1372 806 1428 838 1468 926 Z"/>
+    <path d="M1620 240 C1540 154 1430 130 1324 166 C1402 192 1454 236 1484 292 C1528 258 1574 248 1620 240 Z"/>
+    <path d="M1402 416 C1372 312 1292 222 1182 170 C1250 246 1284 322 1278 392 C1326 344 1376 364 1390 442 Z"/>
+  </g>
+  <!-- Leaf midribs / veins on right -->
+  <g fill="none" stroke="url(#leafVein)" stroke-linecap="round" stroke-width="3">
+    <path d="M1390 438 C1390 378 1382 320 1356 268"/>
+    <path d="M1472 870 C1402 756 1320 674 1246 620"/>
+    <path d="M1560 684 C1496 588 1416 504 1314 448"/>
+    <path d="M1594 416 C1532 346 1462 294 1374 264"/>
   </g>
 
-  <!-- Subtle golden edge tint on select leaves -->
-  <g fill="url(#leafEdge)" opacity=".5">
-    <path d="M-10 720 C40 560 150 440 310 360 C252 470 222 570 236 676 C186 636 130 650 72 692 Z"/>
-    <path d="M1640 470 C1578 352 1486 268 1368 212 C1406 296 1420 372 1398 452 C1452 412 1514 424 1568 470 Z"/>
+  <!-- Subtle golden rim on select leaves -->
+  <g fill="url(#leafEdge)" opacity=".7">
+    <path d="M-10 720 C40 560 150 440 310 360 C252 430 214 506 198 582 C142 546 80 580 12 664 Z"/>
+    <path d="M1620 740 C1566 570 1450 446 1284 362 C1344 434 1382 512 1398 588 C1454 552 1516 586 1584 670 Z"/>
+    <path d="M1640 470 C1578 352 1486 268 1368 212 C1414 276 1436 344 1438 414 C1490 388 1556 408 1612 474 Z"/>
+    <path d="M-30 470 C30 350 120 268 238 214 C192 280 174 344 176 414 C124 388 60 408 8 474 Z"/>
   </g>
 
-  <!-- Bottom fern silhouettes -->
-  <g filter="url(#softLeaf)" fill="#04120d" opacity=".85">
+  <!-- Bottom fern silhouettes and corner grasses -->
+  <g fill="#04150f" opacity=".9">
     <path d="M420 1020 C470 910 560 852 680 826 C610 880 576 940 566 1010 C522 976 474 984 438 1020 Z"/>
     <path d="M1160 1020 C1124 906 1040 846 928 822 C992 880 1020 940 1026 1010 C1068 972 1118 980 1148 1020 Z"/>
     <path d="M760 1010 C790 934 844 892 920 872 C884 916 872 958 878 1006 C846 980 806 986 780 1010 Z"/>
+    <path d="M-40 1000 C60 928 170 908 280 938 C188 950 112 982 58 1030 Z"/>
+    <path d="M1640 1000 C1540 928 1430 908 1320 938 C1412 950 1488 982 1542 1030 Z"/>
+  </g>
+  <g fill="none" stroke="#3e8a6f" stroke-linecap="round" opacity=".4" stroke-width="2.5">
+    <path d="M520 1016 C560 936 618 892 692 862"/>
+    <path d="M1068 1016 C1034 930 978 882 902 858"/>
+    <path d="M790 1008 C826 950 872 918 924 900"/>
   </g>
 </svg>

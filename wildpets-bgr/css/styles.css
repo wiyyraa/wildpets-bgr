@@ -2046,13 +2046,13 @@ textarea {
   .hero-watermark {
     display: block;
     position: absolute;
-    right: 28px;
-    bottom: -16px;
+    right: clamp(16px, 3vw, 28px);
+    bottom: clamp(16px, 2vw, 24px);
     z-index: 2;
     font-family: var(--font-display);
     font-size: clamp(4.5rem, 9vw, 8.5rem);
     font-weight: 700;
-    line-height: 0.9;
+    line-height: 1;
     letter-spacing: -0.04em;
     color: rgba(249, 239, 214, 0.14);
     pointer-events: none;
