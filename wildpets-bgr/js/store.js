@@ -2,10 +2,6 @@
 (function () {
   const STORAGE_KEY = "wildpets_bgr_store_v1";
   const AUTH_KEY = "wildpets_bgr_admin_session_v1";
-  const CRED_KEY = "wildpets_bgr_admin_cred_v1";
-
-  const DEFAULT_USERNAME = "admin";
-  const DEFAULT_PASS_PLAIN = "wildpets2026";
 
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -54,32 +50,49 @@
     }
   }
 
-  // Ambil data terbaru dari Supabase dan simpan ke cache lokal
-  async function syncFromCloud() {
-    if (typeof window.loadWildpetsFromSupabase !== "function") return null;
-    try {
-      const cloudData = await window.loadWildpetsFromSupabase();
-      const valid = validateStoreData(cloudData);
-      if (valid) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
-        return valid;
-      }
-    } catch (err) {
-      console.warn("Gagal sinkronisasi dari Supabase:", err);
+  // Ambil data terbaru dari Supabase sekali per sesi halaman, lalu simpan ke cache lokal.
+  let cloudSyncPromise = null;
+  function syncFromCloud() {
+    if (typeof window.loadWildpetsFromSupabase !== "function") return Promise.resolve(null);
+    if (!cloudSyncPromise) {
+      cloudSyncPromise = Promise.resolve(window.loadWildpetsFromSupabase())
+        .then(function (cloudData) {
+          const valid = validateStoreData(cloudData);
+          if (valid) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));
+            return valid;
+          }
+          return null;
+        })
+        .catch(function (err) {
+          console.warn("Gagal sinkronisasi dari Supabase:", err);
+          cloudSyncPromise = null;
+          return null;
+        });
     }
-    return null;
+    return cloudSyncPromise;
   }
 
+  // Antrekan simpan ke Supabase agar perubahan berurutan dan tidak saling menimpa.
+  let cloudSaveQueue = Promise.resolve(true);
   function save(nextData) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
-      // Kirim perubahan ke Supabase di latar belakang
+      const snapshot = deepClone(nextData);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+      window.dispatchEvent(new CustomEvent("wildpets:store-updated", { detail: snapshot }));
+
+      let cloudPromise = null;
       if (typeof window.saveWildpetsToSupabase === "function") {
-        window.saveWildpetsToSupabase(nextData).then(function (ok) {
-          if (ok) console.log("Data berhasil tersimpan ke Supabase!");
-        });
+        cloudPromise = cloudSaveQueue
+          .then(function () { return window.saveWildpetsToSupabase(snapshot); })
+          .then(function (ok) { return Boolean(ok); })
+          .catch(function (err) {
+            console.warn("Gagal menyimpan ke Supabase:", err);
+            return false;
+          });
+        cloudSaveQueue = cloudPromise.catch(function () { return false; });
       }
-      return { ok: true, error: null };
+      return { ok: true, error: null, cloudPromise: cloudPromise };
     } catch (err) {
       return {
         ok: false,
@@ -91,7 +104,7 @@
   function reset() {
     const seed = deepClone(window.WILDPETS_DEFAULT_DATA);
     const result = save(seed);
-    return { data: seed, ok: result.ok, error: result.error };
+    return { data: seed, ok: result.ok, error: result.error, cloudPromise: result.cloudPromise };
   }
 
   function syncCategories(data) {
@@ -105,35 +118,6 @@
     });
     data.categories = fixed.concat(uniqueExtra);
     return data;
-  }
-
-  async function sha256(text) {
-    if (window.crypto && window.crypto.subtle) {
-      const enc = new TextEncoder().encode(text);
-      const buf = await window.crypto.subtle.digest("SHA-256", enc);
-      return Array.from(new Uint8Array(buf))
-        .map(function (b) { return b.toString(16).padStart(2, "0"); })
-        .join("");
-    }
-    let hash = 0;
-    for (let i = 0; i < text.length; i += 1) {
-      hash = ((hash << 5) - hash) + text.charCodeAt(i);
-      hash |= 0;
-    }
-    return "fb_" + Math.abs(hash).toString(16);
-  }
-
-  async function getCredentials() {
-    const raw = localStorage.getItem(CRED_KEY);
-    if (raw) {
-      try {
-        return JSON.parse(raw);
-      } catch (e) {}
-    }
-    return {
-      username: DEFAULT_USERNAME,
-      passHash: await sha256(DEFAULT_PASS_PLAIN)
-    };
   }
 
   async function login(username, password) {
@@ -162,17 +146,35 @@
   }
 
   async function updatePassword(currentPassword, newPassword) {
-    const cred = await getCredentials();
-    const curHash = await sha256(String(currentPassword || ""));
-    if (curHash !== cred.passHash) {
-      return { ok: false, error: "Kata sandi lama tidak sesuai." };
+    if (typeof supabaseClient === "undefined") {
+      return { ok: false, error: "Koneksi Supabase belum siap." };
     }
     if (String(newPassword || "").length < 6) {
       return { ok: false, error: "Kata sandi baru minimal 6 karakter." };
     }
-    const next = { username: cred.username, passHash: await sha256(String(newPassword)) };
-    localStorage.setItem(CRED_KEY, JSON.stringify(next));
-    return { ok: true };
+    try {
+      const userRes = await supabaseClient.auth.getUser();
+      const user = userRes && userRes.data ? userRes.data.user : null;
+      if (!user || !user.email) {
+        return { ok: false, error: "Sesi admin tidak ditemukan. Silakan masuk ulang." };
+      }
+      const verify = await supabaseClient.auth.signInWithPassword({
+        email: user.email,
+        password: String(currentPassword || "")
+      });
+      if (verify.error) {
+        return { ok: false, error: "Kata sandi lama tidak sesuai." };
+      }
+      const { error } = await supabaseClient.auth.updateUser({
+        password: String(newPassword)
+      });
+      if (error) {
+        return { ok: false, error: error.message || "Gagal memperbarui kata sandi." };
+      }
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: "Gagal menghubungi Supabase. Coba lagi." };
+    }
   }
 
   function isAuthenticated() {
@@ -243,8 +245,7 @@
       login: login,
       logout: logout,
       isAuthenticated: isAuthenticated,
-      updatePassword: updatePassword,
-      defaultHint: { username: DEFAULT_USERNAME, password: DEFAULT_PASS_PLAIN }
+      updatePassword: updatePassword
     }
   };
 })();

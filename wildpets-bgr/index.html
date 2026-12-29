@@ -9,12 +9,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
   <link rel="stylesheet" href="css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js" defer></script>
 </head>
 <body>
   <a href="#konten-utama" class="skip-link">Lewati ke konten utama</a>
+
+  <div class="forest-backdrop" aria-hidden="true">
+    <div class="forest-backdrop__layer forest-backdrop__layer--far"></div>
+    <div class="forest-backdrop__layer forest-backdrop__layer--near"></div>
+    <div class="forest-backdrop__vignette"></div>
+  </div>
 
   <div class="utility-bar">
     <div class="container utility-bar__inner">
@@ -101,13 +112,13 @@
   <main id="konten-utama">
     <section class="section-pillars" aria-labelledby="pillars-title">
       <div class="container">
-        <div class="section-heading-center">
+        <div class="section-heading-center" data-aos="fade-up">
           <h2 class="section-title-light" id="pillars-title">Kenapa mulai adopsi lewat wildpets.bgr</h2>
           <p class="section-lead-gold">Mulai dari kesiapan kandang sampai pendampingan pakan harian.</p>
         </div>
 
         <div class="pillars-grid">
-          <article class="pillar-card pillar-card--featured">
+          <article class="pillar-card pillar-card--featured" data-aos="fade-up" data-aos-delay="0">
             <div>
               <span class="pillar-card__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4.5 2.2 7.5 6.3 7.5 11.2 0 3.7-3 6.8-7.5 6.8S4.5 17.9 4.5 14.2C4.5 9.3 7.5 5.2 12 3z"/><path d="M12 8v10M12 13c2-2 4-2.5 5.5-2.5"/></svg>
@@ -120,7 +131,7 @@
             </div>
           </article>
 
-          <article class="pillar-card pillar-card--light">
+          <article class="pillar-card pillar-card--light" data-aos="fade-up" data-aos-delay="100">
             <div>
               <span class="pillar-card__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8M8 11h6"/></svg>
@@ -133,7 +144,7 @@
             </div>
           </article>
 
-          <article class="pillar-card pillar-card--light">
+          <article class="pillar-card pillar-card--light" data-aos="fade-up" data-aos-delay="200">
             <div>
               <span class="pillar-card__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -151,7 +162,7 @@
 
     <section class="section-about" id="tentang" aria-labelledby="aboutTitle">
       <div class="container">
-        <div class="about-banner">
+        <div class="about-banner" data-aos="fade-up">
           <div class="about-banner__media">
             <img
               src="assets/images/about-banner.jpg"
@@ -207,7 +218,7 @@
       <div class="container">
         <div class="paper-panel">
           <div class="catalog-body">
-            <div class="panel-head">
+            <div class="panel-head" data-aos="fade-up">
               <div>
                 <h2 id="catalog-title">Katalog Hewan</h2>
                 <p>Pilih kategori, cek status stok terkini, lalu klik kartu untuk detail lengkap dan tautan WhatsApp otomatis.</p>
@@ -217,7 +228,7 @@
 
             <div id="storageAlert" class="alert-banner" role="alert" hidden></div>
 
-            <div class="filter-controls">
+            <div class="filter-controls" data-aos="fade-up" data-aos-delay="80">
               <div class="filter-row-top">
                 <div class="search-box">
                   <label for="catalogSearch" class="sr-only">Cari nama hewan, morph, atau spesies</label>
@@ -247,16 +258,16 @@
           </div>
 
           <section class="caresheet-band" id="caresheet" aria-labelledby="caresheet-title">
-            <div class="caresheet-band__head">
+            <div class="caresheet-band__head" data-aos="fade-up">
               <div>
                 <h2 id="caresheet-title">Panduan Caresheet Lengkap</h2>
                 <p>Pilih jenis hewan di bawah ini untuk membaca kebutuhan kandang, nutrisi, rutinitas perawatan, dan tips awal bagi pemula.</p>
               </div>
             </div>
 
-            <div class="species-strip" id="speciesStrip" role="list" aria-label="Pilih spesies untuk membaca caresheet"></div>
+            <div class="species-strip" id="speciesStrip" role="list" aria-label="Pilih spesies untuk membaca caresheet" data-aos="fade-up"></div>
 
-            <div class="caresheet-reader" id="caresheetReader">
+            <div class="caresheet-reader" id="caresheetReader" data-aos="fade-up" data-aos-delay="90">
               <div class="state-box">
                 <h3>Memuat panduan perawatan</h3>
                 <p>Sebentar, daftar caresheet sedang disiapkan.</p>
@@ -270,7 +281,7 @@
 
   <footer class="site-footer" id="kontak">
     <div class="container">
-      <div class="footer-grid">
+      <div class="footer-grid" data-aos="fade-up">
         <div>
           <div class="footer-brand">
             <img src="assets/wildpets-logo.jpg" alt="Logo wildpets.bgr" width="58" height="58" loading="lazy">
@@ -321,7 +332,7 @@
 
   <!-- Modal detail hewan -->
   <div class="modal-backdrop" id="animalModal" hidden>
-    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" data-lenis-prevent>
       <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Tutup detail hewan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
       </button>
@@ -335,7 +346,7 @@
     <span>Chat minPets</span>
   </button>
 
-  <section class="chat-panel" id="chatPanel" aria-label="Live Chat AI minPets" hidden>
+  <section class="chat-panel" id="chatPanel" aria-label="Live Chat AI minPets" data-lenis-prevent hidden>
     <div class="chat-header">
       <div class="chat-header__id">
         <img src="assets/wildpets-logo.jpg" alt="Avatar minPets" width="40" height="40">
@@ -377,5 +388,6 @@
   <script src="js/store.js" defer></script>
   <script src="js/minpets.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script src="js/animations.js" defer></script>
 </body>
 </html>

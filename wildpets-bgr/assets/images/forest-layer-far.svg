@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="glowGreen" cx="72%" cy="14%" r="64%">
+      <stop offset="0%" stop-color="#2f735b" stop-opacity=".5"/>
+      <stop offset="42%" stop-color="#184435" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#091b16" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowGold" cx="8%" cy="66%" r="58%">
+      <stop offset="0%" stop-color="#caa24a" stop-opacity=".13"/>
+      <stop offset="52%" stop-color="#1b4a3a" stop-opacity=".16"/>
+      <stop offset="100%" stop-color="#091b16" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowDeep" cx="50%" cy="105%" r="70%">
+      <stop offset="0%" stop-color="#030d0a" stop-opacity=".7"/>
+      <stop offset="100%" stop-color="#030d0a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="canopyHaze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#173f33" stop-opacity=".32"/>
+      <stop offset="48%" stop-color="#0d261f" stop-opacity=".16"/>
+      <stop offset="100%" stop-color="#06140f" stop-opacity=".58"/>
+    </linearGradient>
+    <linearGradient id="mistBand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d8b463" stop-opacity="0"/>
+      <stop offset="46%" stop-color="#d8b463" stop-opacity=".055"/>
+      <stop offset="100%" stop-color="#d8b463" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blurXL" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <filter id="blurLG" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+    <filter id="blurMD" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <filter id="blurSM" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="2.2"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#glowGreen)"/>
+  <rect width="1600" height="1000" fill="url(#glowGold)"/>
+
+  <!-- Distant tree line and canopy silhouettes -->
+  <g filter="url(#blurXL)" opacity=".86">
+    <path d="M-120 1000 L-120 300 C30 230 140 280 235 220 C360 140 470 230 590 190 C700 155 760 250 880 220 C1010 188 1080 110 1210 165 C1340 220 1440 150 1720 260 L1720 1000 Z" fill="#0c241d"/>
+    <ellipse cx="250" cy="70" rx="360" ry="145" fill="#102f25"/>
+    <ellipse cx="830" cy="30" rx="420" ry="155" fill="#0d2a21"/>
+    <ellipse cx="1370" cy="90" rx="390" ry="170" fill="#0f2e24"/>
+  </g>
+
+  <!-- Mid-distance trunks -->
+  <g filter="url(#blurLG)" fill="#081a14" opacity=".9">
+    <path d="M70 1000 C92 760 62 520 104 250 C114 185 108 110 94 30 L152 20 C168 130 166 220 158 310 C176 560 162 780 204 1000 Z"/>
+    <path d="M1452 1000 C1424 760 1458 500 1412 236 C1402 155 1410 88 1424 12 L1488 6 C1472 110 1472 198 1484 290 C1512 530 1492 760 1548 1000 Z"/>
+    <path d="M348 1000 C362 800 344 620 372 438 C384 360 380 292 368 216 L414 212 C426 300 424 378 420 452 C442 640 426 812 458 1000 Z"/>
+    <path d="M1188 1000 C1164 822 1192 654 1162 478 C1150 402 1158 332 1174 254 L1222 266 C1210 344 1208 414 1216 486 C1240 660 1216 830 1254 1000 Z"/>
+  </g>
+
+  <!-- Mid foliage and hanging vines -->
+  <g filter="url(#blurMD)" fill="#0b241c" opacity=".88">
+    <ellipse cx="120" cy="200" rx="230" ry="150"/>
+    <ellipse cx="430" cy="130" rx="250" ry="130"/>
+    <ellipse cx="760" cy="90" rx="270" ry="120"/>
+    <ellipse cx="1130" cy="150" rx="270" ry="140"/>
+    <ellipse cx="1500" cy="170" rx="250" ry="170"/>
+    <path d="M-40 720 C120 640 230 690 350 620 C450 560 520 640 640 610 L640 700 C500 710 420 730 300 790 C190 840 80 820 -40 880 Z"/>
+    <path d="M1640 650 C1490 600 1410 650 1300 610 C1210 575 1120 640 1010 620 L1010 720 C1140 720 1230 750 1340 800 C1460 850 1540 830 1640 890 Z"/>
+  </g>
+
+  <g fill="none" stroke="#0a2119" stroke-linecap="round" filter="url(#blurSM)" opacity=".72">
+    <path d="M228 0 C214 150 246 248 218 380 C200 470 214 540 232 620" stroke-width="5"/>
+    <path d="M604 0 C624 130 590 228 612 352 C630 450 604 540 622 660" stroke-width="4"/>
+    <path d="M980 0 C958 120 994 240 970 360 C952 462 978 548 962 660" stroke-width="4"/>
+    <path d="M1336 0 C1350 150 1318 252 1344 384 C1362 470 1340 552 1358 640" stroke-width="5"/>
+    <path d="M430 0 C448 100 420 170 440 260" stroke-width="3"/>
+    <path d="M1150 0 C1132 96 1160 176 1142 272" stroke-width="3"/>
+  </g>
+
+  <!-- Lower foliage silhouettes -->
+  <g filter="url(#blurMD)" fill="#071812" opacity=".9">
+    <path d="M-60 1000 L-60 760 C60 720 140 770 220 730 C320 682 400 742 500 720 C600 698 660 770 760 760 L760 1000 Z"/>
+    <path d="M1660 1000 L1660 740 C1530 710 1450 760 1350 725 C1250 690 1160 752 1060 735 C960 718 900 780 820 775 L820 1000 Z"/>
+    <path d="M640 1000 C690 900 760 878 820 820 C880 884 950 900 1000 1000 Z"/>
+  </g>
+
+  <!-- Low mist and depth haze -->
+  <rect y="640" width="1600" height="140" fill="url(#mistBand)"/>
+  <rect width="1600" height="1000" fill="url(#canopyHaze)"/>
+  <rect width="1600" height="1000" fill="url(#glowDeep)"/>
+</svg>

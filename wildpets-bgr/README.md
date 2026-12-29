@@ -15,9 +15,11 @@ wildpets-bgr/
 │   └── admin.css           # Gaya dashboard admin
 ├── js/
 │   ├── data.js             # Data awal (8 hewan, 8 caresheet lengkap, profil & FAQ)
-│   ├── store.js            # Penyimpanan LocalStorage & autentikasi simulasi admin
+│   ├── supabase.js         # Klien Supabase & load/save tabel wildpets_store
+│   ├── store.js            # Cache LocalStorage + sinkronisasi data Supabase
 │   ├── minpets.js          # Logika bot minPets (integrasi proxy Gemini + fallback lokal cerdas)
 │   ├── app.js              # Controller halaman publik
+│   ├── animations.js       # Lenis smooth scroll, GSAP/ScrollTrigger, AOS
 │   └── admin.js            # Controller CRUD admin
 └── assets/
     ├── wildpets-logo.jpg   # Logo asli wildpets.bgr
@@ -51,7 +53,7 @@ Anda juga bisa mengunggah folder ini ke Netlify, Vercel, GitHub Pages, atau memb
 3. Jalankan ulang `node server.mjs`. Status pada header chat **minPets** otomatis berubah ke mode Gemini AI.
 
 
-> Catatan keamanan: LocalStorage cocok untuk simulasi/prototipe atau pengelolaan lokal. Jika website akan dipakai publik di internet dengan keamanan penuh, pindahkan penyimpanan data dan login admin ke backend atau Supabase Auth.
+> Catatan keamanan: data website disimpan di Supabase (tabel `wildpets_store`) dengan cache LocalStorage untuk pemuatan cepat. Login admin dan perubahan kata sandi wajib memakai Supabase Auth (email & password); tidak ada login lokal/statis.
 
 ## Hal yang Perlu Anda Lengkapi Sebelum Go-Live
 

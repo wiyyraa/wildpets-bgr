@@ -19,6 +19,27 @@
     return document.getElementById(id);
   }
 
+  function scrollToTarget(target) {
+    if (!target) return;
+    if (window.WildpetsMotion && typeof window.WildpetsMotion.scrollTo === "function") {
+      window.WildpetsMotion.scrollTo(target);
+    } else {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function setMotionLock(locked) {
+    if (window.WildpetsMotion && typeof window.WildpetsMotion.setScrollLock === "function") {
+      window.WildpetsMotion.setScrollLock(locked);
+    }
+  }
+
+  function refreshRevealAnimations() {
+    if (window.WildpetsMotion && typeof window.WildpetsMotion.refreshAOS === "function") {
+      window.WildpetsMotion.refreshAOS();
+    }
+  }
+
   function escapeHtml(text) {
     return String(text == null ? "" : text)
       .replace(/&/g, "&amp;")
@@ -99,7 +120,7 @@
     });
   }
 
-  function renderCatalog() {
+  function renderCatalog(withReveal) {
     const grid = el("catalogGrid");
     const countEl = el("catalogCount");
     const items = getFilteredAnimals();
@@ -132,25 +153,31 @@
       return;
     }
 
-    grid.innerHTML = items.map(function (animal) {
+    grid.innerHTML = items.map(function (animal, index) {
+      const revealAttrs = withReveal
+        ? ' data-aos="fade-up" data-aos-delay="' + Math.min(index * 60, 300) + '"'
+        : "";
       return (
-        '<article class="animal-card">' +
-          '<div class="animal-card__media">' +
-            '<img src="' + escapeHtml(animal.image) + '" alt="' + escapeHtml(animal.name + " morph " + animal.morph) + '" width="800" height="600" loading="lazy">' +
-            '<span class="' + statusClass(animal.status) + '">' + escapeHtml(animal.status) + "</span>" +
-          "</div>" +
-          '<div class="animal-card__body">' +
-            '<span class="animal-card__cat">' + escapeHtml(animal.category) + "</span>" +
-            '<h3 class="animal-card__title">' + escapeHtml(animal.name) + "</h3>" +
-            '<p class="animal-card__morph">' + escapeHtml(animal.morph + " · " + animal.age + " · " + animal.gender) + "</p>" +
-            '<div class="animal-card__footer">' +
-              '<span class="animal-card__price">' + escapeHtml(store.formatRupiah(animal.price)) + "</span>" +
-              '<button type="button" class="btn btn-forest btn-sm" data-detail-id="' + escapeHtml(animal.id) + '">Detail</button>' +
+        '<div class="animal-card-reveal"' + revealAttrs + ">" +
+          '<article class="animal-card">' +
+            '<div class="animal-card__media">' +
+              '<img src="' + escapeHtml(animal.image) + '" alt="' + escapeHtml(animal.name + " morph " + animal.morph) + '" width="800" height="600" loading="lazy">' +
+              '<span class="' + statusClass(animal.status) + '">' + escapeHtml(animal.status) + "</span>" +
             "</div>" +
-          "</div>" +
-        "</article>"
+            '<div class="animal-card__body">' +
+              '<span class="animal-card__cat">' + escapeHtml(animal.category) + "</span>" +
+              '<h3 class="animal-card__title">' + escapeHtml(animal.name) + "</h3>" +
+              '<p class="animal-card__morph">' + escapeHtml(animal.morph + " · " + animal.age + " · " + animal.gender) + "</p>" +
+              '<div class="animal-card__footer">' +
+                '<span class="animal-card__price">' + escapeHtml(store.formatRupiah(animal.price)) + "</span>" +
+                '<button type="button" class="btn btn-forest btn-sm" data-detail-id="' + escapeHtml(animal.id) + '">Detail</button>' +
+              "</div>" +
+            "</div>" +
+          "</article>" +
+        "</div>"
       );
     }).join("");
+    if (withReveal) refreshRevealAnimations();
   }
 
   function openAnimalModal(animalId) {
@@ -192,6 +219,7 @@
     const modal = el("animalModal");
     modal.hidden = false;
     document.body.style.overflow = "hidden";
+    setMotionLock(true);
     el("modalCloseBtn").focus();
 
     const csBtn = el("modalOpenCsBtn");
@@ -202,7 +230,7 @@
         state.activeCaresheetId = targetId;
         state.activeCsTab = "setup";
         renderCaresheets();
-        el("caresheet").scrollIntoView({ behavior: "smooth" });
+        scrollToTarget(el("caresheet"));
       });
     }
 
@@ -222,6 +250,7 @@
     if (modal.hidden) return;
     modal.hidden = true;
     document.body.style.overflow = "";
+    setMotionLock(false);
     if (state.lastFocusEl && typeof state.lastFocusEl.focus === "function") {
       state.lastFocusEl.focus();
     }
@@ -424,8 +453,14 @@
 
     // Header search shortcut
     el("headerSearchBtn").addEventListener("click", function () {
-      el("katalog").scrollIntoView({ behavior: "smooth" });
-      setTimeout(function () { el("catalogSearch").focus(); }, 350);
+      scrollToTarget(el("katalog"));
+      setTimeout(function () {
+        try {
+          el("catalogSearch").focus({ preventScroll: true });
+        } catch (e) {
+          el("catalogSearch").focus();
+        }
+      }, 420);
     });
 
     // Category filter click delegation
@@ -533,18 +568,43 @@
     // Live cross-tab sync when Admin saves changes in another tab
     window.addEventListener("storage", function (ev) {
       if (ev.key === store.STORAGE_KEY) {
-        appData = store.load().data;
-        renderProfile();
-        renderCategories();
-        renderCatalog();
-        renderCaresheets();
+        applySyncedData(store.load().data);
       }
     });
   }
 
+  function applySyncedData(nextData) {
+    if (!nextData) return;
+    let prevJson = "";
+    let nextJson = "";
+    try {
+      prevJson = JSON.stringify(appData);
+      nextJson = JSON.stringify(nextData);
+    } catch (e) {
+      return;
+    }
+    if (prevJson === nextJson) return;
+
+    appData = nextData;
+    if (!appData.caresheets.some(function (c) { return c.id === state.activeCaresheetId; })) {
+      state.activeCaresheetId = appData.caresheets[0] ? appData.caresheets[0].id : null;
+      state.activeCsTab = "setup";
+    }
+    renderProfile();
+    renderCategories();
+    renderCatalog(true);
+    renderCaresheets();
+  }
+
   renderProfile();
   renderCategories();
-  renderCatalog();
+  renderCatalog(true);
   renderCaresheets();
   bindEvents();
+
+  // Muat data Supabase terbaru dan perbarui tampilan dengan mulus tanpa perlu refresh manual.
+  store.syncFromCloud().then(function (cloudData) {
+    if (!cloudData) return;
+    applySyncedData(store.load().data);
+  });
 })();

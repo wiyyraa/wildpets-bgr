@@ -23,18 +23,14 @@
         </div>
       </div>
 
-      <div class="demo-note">
-        <strong>Akun awal simulasi LocalStorage:</strong><br>
-        Username: <code>admin</code> &nbsp;|&nbsp; Kata sandi: <code>wildpets2026</code><br>
-        Anda dapat mengganti kata sandi setelah masuk di tab Profil &amp; Kontak. Untuk produksi publik, hubungkan ke autentikasi server/Supabase.
-      </div>
+      <p class="login-note">hanya untuk login admin</p>
 
       <div id="loginError" class="toast toast--err" role="alert" hidden></div>
 
       <form id="loginForm">
         <div class="field">
-          <label for="loginUsername">Username</label>
-          <input id="loginUsername" type="text" autocomplete="username" required placeholder="Masukkan username">
+          <label for="loginUsername">Email Admin</label>
+          <input id="loginUsername" type="email" autocomplete="username" required placeholder="Masukkan email admin">
         </div>
         <div class="field">
           <label for="loginPassword">Kata sandi</label>
@@ -149,7 +145,7 @@
               <div class="field span-2">
                 <label for="animalImageFile">Atau Upload Foto dari Perangkat</label>
                 <input id="animalImageFile" type="file" accept="image/*">
-                <span class="field-hint">Gambar otomatis dikecilkan agar muat disimpan di LocalStorage browser.</span>
+                <span class="field-hint">Gambar otomatis dikecilkan agar ringan disimpan dan cepat dimuat.</span>
                 <img id="animalImagePreview" class="image-preview" alt="Pratinjau foto hewan" hidden>
               </div>
               <div class="field span-2">
@@ -195,7 +191,9 @@
             <div class="form-grid">
               <div class="field">
                 <label for="csSpecies">Nama Spesies *</label>
-                <input id="csSpecies" type="text" required placeholder="Contoh: Sugar Glider">
+                <input id="csSpecies" type="text" required list="csSpeciesSuggestions" autocomplete="off" placeholder="Ketik nama hewan, mis. Sugar Glider">
+                <datalist id="csSpeciesSuggestions"></datalist>
+                <span class="field-hint" id="csAutoFillHint">Ketik nama hewan untuk mengisi otomatis dari katalog atau template caresheet, atau isi manual.</span>
               </div>
               <div class="field">
                 <label for="csSci">Nama Ilmiah</label>
@@ -210,8 +208,11 @@
                 <input id="csDifficulty" type="text" placeholder="Pemula / Menengah">
               </div>
               <div class="field span-2">
-                <label for="csImage">URL / Path Foto Caresheet</label>
-                <input id="csImage" type="text" placeholder="assets/images/sugar-glider.jpg">
+                <label for="csImageFile">Foto Caresheet</label>
+                <input id="csImage" type="hidden">
+                <input id="csImageFile" type="file" accept="image/*">
+                <span class="field-hint">Pilih foto dari perangkat. Gambar otomatis dikecilkan agar ringan disimpan.</span>
+                <img id="csImagePreview" class="image-preview" alt="Pratinjau foto caresheet" hidden>
               </div>
               <div class="field span-2">
                 <label for="csSummary">Ringkasan Singkat *</label>
@@ -362,7 +363,7 @@
         </div>
 
         <div class="card">
-          <h3>Ganti Kata Sandi Admin (Demo LocalStorage)</h3>
+          <h3>Ganti Kata Sandi Admin</h3>
           <form id="passwordForm">
             <div class="form-grid">
               <div class="field">

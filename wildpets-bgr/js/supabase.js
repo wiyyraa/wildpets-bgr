@@ -11,13 +11,17 @@ window.loadWildpetsFromSupabase = async function () {
       .eq('id', 1)
       .single();
 
-    if (error || !data || !data.data) {
+    if (error) {
+      console.warn('Gagal memuat data Supabase, memakai cache lokal:', error.message || error);
+      return null;
+    }
+    if (!data || !data.data) {
       return window.WILDPETS_DEFAULT_DATA;
     }
     return data.data;
   } catch (err) {
-    console.warn('Menggunakan data default lokal:', err);
-    return window.WILDPETS_DEFAULT_DATA;
+    console.warn('Gagal memuat data Supabase, memakai cache lokal:', err);
+    return null;
   }
 };
 
@@ -33,7 +37,6 @@ window.saveWildpetsToSupabase = async function (newData) {
 
   if (error) {
     console.error('Gagal menyimpan ke Supabase:', error);
-    alert('Gagal menyimpan ke database online. Pastikan kamu sudah login admin.');
     return false;
   }
   return true;

@@ -45,6 +45,8 @@ html {
 }
 
 body {
+  position: relative;
+  isolation: isolate;
   margin: 0;
   background-color: var(--forest-900);
   color: var(--ink-light);
@@ -53,6 +55,75 @@ body {
   line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Keep AOS elements visible if the animation library fails to load or motion is reduced */
+html:not(.aos-ready) [data-aos] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+/* Layered tropical forest backdrop behind the main content */
+.forest-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 76% 10%, rgba(34, 88, 69, 0.32), transparent 58%),
+    linear-gradient(180deg, #0b211a 0%, #0f2a23 48%, #081712 100%);
+}
+
+.forest-backdrop__layer {
+  position: absolute;
+  inset: -12vh -4vw;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.forest-backdrop__layer--far {
+  background-image: url("../assets/images/forest-layer-far.svg");
+  background-position: center top;
+  opacity: 0.92;
+  filter: blur(0.6px);
+}
+
+.forest-backdrop__layer--near {
+  background-image: url("../assets/images/forest-layer-near.svg");
+  background-position: center bottom;
+  opacity: 0.68;
+  filter: blur(0.3px);
+}
+
+.forest-backdrop__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 32%, transparent 42%, rgba(4, 15, 12, 0.52) 100%),
+    linear-gradient(180deg, rgba(4, 15, 12, 0.12) 0%, rgba(4, 15, 12, 0.32) 100%);
 }
 
 img {
@@ -190,6 +261,7 @@ textarea {
   flex-direction: column;
   justify-content: space-between;
   border: 1px solid var(--border-dark);
+  box-shadow: 0 28px 70px rgba(3, 12, 9, 0.46);
 }
 
 .hero-frame__media {
@@ -203,6 +275,8 @@ textarea {
   height: 100%;
   object-fit: cover;
   object-position: 68% 40%;
+  transform-origin: 68% 42%;
+  will-change: transform;
 }
 
 /* Scrim protects white headline readability on every point of the hero image */
@@ -408,6 +482,7 @@ textarea {
   letter-spacing: -0.02em;
   color: var(--ivory-100);
   margin: 0 0 18px;
+  text-shadow: 0 2px 26px rgba(3, 12, 9, 0.35);
 }
 
 .hero-subtitle {
@@ -437,11 +512,22 @@ textarea {
   font-weight: 700;
   font-size: 0.95rem;
   text-decoration: none;
-  transition: transform 120ms ease, background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  transition:
+    transform 220ms cubic-bezier(0.22, 0.68, 0, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(4, 16, 12, 0.22);
 }
 
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(0);
+  box-shadow: none;
 }
 
 .btn-gold {
@@ -536,6 +622,22 @@ textarea {
   justify-content: space-between;
   gap: 20px;
   min-height: 250px;
+  box-shadow: 0 14px 36px rgba(3, 12, 9, 0.2);
+  transition:
+    transform 360ms cubic-bezier(0.22, 0.68, 0, 1),
+    box-shadow 360ms ease;
+}
+
+.pillar-card[data-aos].aos-animate {
+  transition:
+    transform 360ms cubic-bezier(0.22, 0.68, 0, 1),
+    box-shadow 360ms ease;
+}
+
+.pillar-card[data-aos].aos-animate:hover,
+.pillar-card:hover {
+  transform: translateY(-5px) translateZ(0);
+  box-shadow: 0 22px 48px rgba(3, 12, 9, 0.3);
 }
 
 /* Featured gold card mirrors reference 1 left amber card */
@@ -600,6 +702,7 @@ textarea {
   grid-template-columns: 1fr;
   background: var(--forest-800);
   border: 1px solid var(--border-dark);
+  box-shadow: 0 22px 55px rgba(3, 12, 9, 0.32);
 }
 
 .about-banner__media {
@@ -612,6 +715,7 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  will-change: transform;
 }
 
 .about-banner__body {
@@ -685,6 +789,7 @@ textarea {
   border-radius: var(--radius-xl);
   overflow: hidden;
   border: 1px solid var(--border-light);
+  box-shadow: 0 26px 64px rgba(3, 12, 9, 0.34);
 }
 
 .catalog-body {
@@ -807,19 +912,29 @@ textarea {
   gap: 20px;
 }
 
+.animal-card-reveal {
+  display: flex;
+  min-width: 0;
+}
+
 .animal-card {
+  width: 100%;
   background: #ffffff;
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    transform 380ms cubic-bezier(0.22, 0.68, 0, 1),
+    border-color 320ms ease,
+    box-shadow 380ms ease;
 }
 
 .animal-card:hover {
-  border-color: var(--forest-800);
-  box-shadow: 0 10px 24px rgba(15, 42, 35, 0.1);
+  transform: translateY(-6px);
+  border-color: rgba(24, 61, 50, 0.55);
+  box-shadow: 0 22px 46px rgba(15, 42, 35, 0.16);
 }
 
 .animal-card__media {
@@ -833,11 +948,14 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 240ms ease;
+  transition:
+    transform 620ms cubic-bezier(0.22, 0.68, 0, 1),
+    filter 420ms ease;
 }
 
 .animal-card:hover .animal-card__media img {
-  transform: scale(1.03);
+  transform: scale(1.06);
+  filter: saturate(1.04) brightness(1.02);
 }
 
 .status-badge {
@@ -996,16 +1114,21 @@ textarea {
   background: var(--forest-900);
   aspect-ratio: 4 / 3;
   text-align: left;
-  transition: transform 150ms ease, border-color 150ms ease;
+  box-shadow: 0 8px 20px rgba(9, 27, 22, 0.16);
+  transition:
+    transform 340ms cubic-bezier(0.22, 0.68, 0, 1),
+    border-color 220ms ease,
+    box-shadow 340ms ease;
 }
 
 .species-tile:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(9, 27, 22, 0.24);
 }
 
 .species-tile.is-active {
   border-color: var(--forest-900);
-  box-shadow: 0 0 0 3px var(--paper-50);
+  box-shadow: 0 0 0 3px var(--paper-50), 0 14px 28px rgba(9, 27, 22, 0.22);
 }
 
 .species-tile img {
@@ -1013,6 +1136,15 @@ textarea {
   height: 100%;
   object-fit: cover;
   opacity: 0.88;
+  transition:
+    transform 560ms cubic-bezier(0.22, 0.68, 0, 1),
+    opacity 320ms ease;
+}
+
+.species-tile:hover img,
+.species-tile.is-active img {
+  transform: scale(1.05);
+  opacity: 0.96;
 }
 
 .species-tile__scrim {
@@ -1043,6 +1175,7 @@ textarea {
   color: var(--ink-dark);
   border-radius: var(--radius-lg);
   padding: clamp(20px, 3.5vw, 34px);
+  box-shadow: 0 16px 34px rgba(9, 27, 22, 0.16);
 }
 
 .cs-header {
@@ -1132,6 +1265,21 @@ textarea {
   display: none;
 }
 
+@keyframes csPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cs-panel:not([hidden]) {
+  animation: csPanelIn 300ms cubic-bezier(0.22, 0.68, 0, 1);
+}
+
 .cs-spec-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -1143,6 +1291,16 @@ textarea {
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
   padding: 14px 16px;
+  transition:
+    transform 280ms cubic-bezier(0.22, 0.68, 0, 1),
+    border-color 240ms ease,
+    box-shadow 280ms ease;
+}
+
+.cs-spec-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(202, 162, 74, 0.55);
+  box-shadow: 0 10px 22px rgba(15, 42, 35, 0.08);
 }
 
 .cs-spec-item h4 {
@@ -1798,11 +1956,17 @@ textarea {
     scroll-behavior: auto;
   }
 
+  .forest-backdrop__layer {
+    transform: none !important;
+    will-change: auto;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

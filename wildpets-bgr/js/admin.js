@@ -3,6 +3,18 @@
   const store = window.WildpetsStore;
   let data = store.load().data;
   let uploadedImageDataUrl = null;
+  let uploadedCsImageDataUrl = null;
+  let csManualFields = new Set();
+  let csAutoFilledFields = new Set();
+  let profileDirty = false;
+
+  const CS_AUTO_FIELDS = [
+    "csSci", "csCategory", "csDifficulty", "csSummary",
+    "csMinSize", "csSubstrate", "csTemp", "csHumidity", "csLighting",
+    "csMainDiet", "csTreats", "csSupplements", "csSchedule", "csAvoid",
+    "csDaily", "csWeekly", "csHandling", "csHealthy", "csSick", "csTips"
+  ];
+  const CS_AUTOFILL_HINT_DEFAULT = "Ketik nama hewan untuk mengisi otomatis dari katalog atau template caresheet, atau isi manual.";
 
   function el(id) {
     return document.getElementById(id);
@@ -26,14 +38,45 @@
     showToast._timer = setTimeout(function () { t.hidden = true; }, 4000);
   }
 
-  function persist(successMsg) {
+  function setButtonBusy(btn, busy, busyText) {
+    if (!btn) return;
+    if (busy) {
+      if (!btn.dataset.idleText) btn.dataset.idleText = btn.textContent;
+      btn.textContent = busyText || "Menyimpan...";
+      btn.disabled = true;
+      btn.classList.add("is-busy");
+    } else {
+      if (btn.dataset.idleText) {
+        btn.textContent = btn.dataset.idleText;
+        delete btn.dataset.idleText;
+      }
+      btn.disabled = false;
+      btn.classList.remove("is-busy");
+    }
+  }
+
+  function submitButton(ev) {
+    return ev.submitter || (ev.currentTarget && ev.currentTarget.querySelector && ev.currentTarget.querySelector('button[type="submit"]'));
+  }
+
+  async function persist(successMsg, btn) {
     store.syncCategories(data);
     const res = store.save(data);
     if (!res.ok) {
       showToast(res.error, true);
       return false;
     }
-    if (successMsg) showToast(successMsg, false);
+    if (btn) setButtonBusy(btn, true, "Menyimpan...");
+    let cloudOk = true;
+    if (res.cloudPromise) {
+      cloudOk = await res.cloudPromise;
+    }
+    if (btn) setButtonBusy(btn, false);
+    if (!cloudOk) {
+      showToast("Perubahan tersimpan di perangkat, tetapi gagal sinkron ke database online.", true);
+    } else if (successMsg) {
+      showToast(successMsg, false);
+    }
     return true;
   }
 
@@ -49,8 +92,195 @@
   function renderAll() {
     renderAnimals();
     renderCaresheets();
+    renderCsSpeciesSuggestions();
     renderProfileForm();
     renderFaqs();
+  }
+
+  function normalizeLookup(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function pickFuzzyMatch(query, list, nameGetter) {
+    const q = normalizeLookup(query);
+    if (q.length < 3) return null;
+    let prefixMatch = null;
+    let containsMatch = null;
+    for (let i = 0; i < list.length; i += 1) {
+      const name = normalizeLookup(nameGetter(list[i]));
+      if (!name) continue;
+      if (name === q) return list[i];
+      if (!prefixMatch && (name.indexOf(q) === 0 || q.indexOf(name) === 0)) {
+        prefixMatch = list[i];
+      }
+      if (!containsMatch && (name.indexOf(q) !== -1 || q.indexOf(name) !== -1)) {
+        containsMatch = list[i];
+      }
+    }
+    return prefixMatch || containsMatch;
+  }
+
+  function collectCaresheetTemplates() {
+    const list = [];
+    (data.caresheets || []).forEach(function (c) {
+      list.push(c);
+    });
+    const defaults = (window.WILDPETS_DEFAULT_DATA && window.WILDPETS_DEFAULT_DATA.caresheets) || [];
+    defaults.forEach(function (c) {
+      const exists = list.some(function (item) {
+        return normalizeLookup(item.speciesName) === normalizeLookup(c.speciesName);
+      });
+      if (!exists) list.push(c);
+    });
+    return list;
+  }
+
+  function findCaresheetTemplate(query) {
+    const list = collectCaresheetTemplates();
+    return pickFuzzyMatch(query, list, function (c) { return c.speciesName; }) ||
+      pickFuzzyMatch(query, list, function (c) { return c.scientificName; });
+  }
+
+  function findCatalogAnimal(query) {
+    const animals = data.animals || [];
+    return pickFuzzyMatch(query, animals, function (a) { return a.name; }) ||
+      pickFuzzyMatch(query, animals, function (a) { return a.scientificName; });
+  }
+
+  function renderCsSpeciesSuggestions() {
+    const datalist = el("csSpeciesSuggestions");
+    if (!datalist) return;
+    const seen = {};
+    const names = [];
+    function addName(value) {
+      const clean = String(value || "").trim();
+      if (!clean) return;
+      const key = normalizeLookup(clean);
+      if (!key || seen[key]) return;
+      seen[key] = true;
+      names.push(clean);
+    }
+    (data.caresheets || []).forEach(function (c) { addName(c.speciesName); });
+    (data.animals || []).forEach(function (a) { addName(a.name); });
+    collectCaresheetTemplates().forEach(function (c) { addName(c.speciesName); });
+    datalist.innerHTML = names.map(function (name) {
+      return '<option value="' + escapeHtml(name) + '"></option>';
+    }).join("");
+  }
+
+  function setAutoField(fieldId, value) {
+    if (csManualFields.has(fieldId)) return;
+    const input = el(fieldId);
+    if (!input) return;
+    input.value = value == null ? "" : String(value);
+    csAutoFilledFields.add(fieldId);
+  }
+
+  function setCsImagePreview(src) {
+    const hidden = el("csImage");
+    const preview = el("csImagePreview");
+    if (!hidden || !preview) return;
+    if (uploadedCsImageDataUrl) return;
+    hidden.value = src || "";
+    if (src) {
+      preview.src = src;
+      preview.hidden = false;
+    } else {
+      preview.removeAttribute("src");
+      preview.hidden = true;
+    }
+  }
+
+  function setCsAutoFillHint(text, found) {
+    const hint = el("csAutoFillHint");
+    if (!hint) return;
+    hint.textContent = text;
+    hint.classList.toggle("is-found", Boolean(found));
+  }
+
+  function autoFillCaresheet(rawName) {
+    if (el("csId").value) return;
+    const query = String(rawName || "").trim();
+    const template = findCaresheetTemplate(query);
+    const animal = findCatalogAnimal(query);
+    if (!template && !animal) {
+      csAutoFilledFields.forEach(function (fieldId) {
+        const input = el(fieldId);
+        if (input) input.value = "";
+      });
+      csAutoFilledFields = new Set();
+      if (!uploadedCsImageDataUrl) {
+        const hidden = el("csImage");
+        const preview = el("csImagePreview");
+        if (hidden) hidden.value = "";
+        if (preview) {
+          preview.removeAttribute("src");
+          preview.hidden = true;
+        }
+      }
+      if (query.length >= 3) {
+        setCsAutoFillHint("Nama belum ada di katalog atau template. Silakan lanjutkan isi manual.", false);
+      } else {
+        setCsAutoFillHint(CS_AUTOFILL_HINT_DEFAULT, false);
+      }
+      return;
+    }
+
+    if (template) {
+      setAutoField("csSci", template.scientificName || "");
+      setAutoField("csCategory", template.category || "");
+      setAutoField("csDifficulty", template.difficulty || "");
+      setAutoField("csSummary", template.summary || "");
+      const setup = template.setup || {};
+      setAutoField("csMinSize", setup.minSize || "");
+      setAutoField("csSubstrate", setup.substrate || "");
+      setAutoField("csTemp", setup.temperature || "");
+      setAutoField("csHumidity", setup.humidity || "");
+      setAutoField("csLighting", setup.lightingAndAccessories || "");
+      const makanan = template.makanan || {};
+      setAutoField("csMainDiet", makanan.mainDiet || "");
+      setAutoField("csTreats", makanan.treats || "");
+      setAutoField("csSupplements", makanan.supplements || "");
+      setAutoField("csSchedule", makanan.schedule || "");
+      setAutoField("csAvoid", makanan.avoid || "");
+      const perawatan = template.perawatan || {};
+      setAutoField("csDaily", perawatan.daily || "");
+      setAutoField("csWeekly", perawatan.weekly || "");
+      setAutoField("csHandling", perawatan.handling || "");
+      setAutoField("csHealthy", perawatan.healthySigns || "");
+      setAutoField("csSick", perawatan.sickSigns || "");
+      setAutoField("csTips", (template.tips || []).join("\n"));
+      const imageSrc = template.image || (animal && animal.image) || "";
+      if (imageSrc) setCsImagePreview(imageSrc);
+      setCsAutoFillHint("Terisi otomatis dari template caresheet. Kamu masih bisa mengubah isian secara manual.", true);
+      return;
+    }
+
+    setAutoField("csSci", animal.scientificName || "");
+    setAutoField("csCategory", animal.category || "");
+    setAutoField("csSummary", animal.description || "");
+    if (animal.image) setCsImagePreview(animal.image);
+    setCsAutoFillHint("Data dasar terisi otomatis dari katalog hewan. Lengkapi detail perawatan atau ubah manual.", true);
+  }
+
+  function resetCsFormState() {
+    uploadedCsImageDataUrl = null;
+    csManualFields = new Set();
+    csAutoFilledFields = new Set();
+    const fileInput = el("csImageFile");
+    if (fileInput) fileInput.value = "";
+    const hidden = el("csImage");
+    if (hidden) hidden.value = "";
+    const preview = el("csImagePreview");
+    if (preview) {
+      preview.removeAttribute("src");
+      preview.hidden = true;
+    }
+    setCsAutoFillHint(CS_AUTOFILL_HINT_DEFAULT, false);
   }
 
   function renderCaresheetOptions(selectedId) {
@@ -163,6 +393,7 @@
   }
 
   function openCsForm(cs) {
+    resetCsFormState();
     if (cs) {
       el("csFormTitle").textContent = "Edit Caresheet: " + cs.speciesName;
       el("csId").value = cs.id;
@@ -170,35 +401,37 @@
       el("csSci").value = cs.scientificName || "";
       el("csCategory").value = cs.category || "";
       el("csDifficulty").value = cs.difficulty || "";
-      el("csImage").value = cs.image || "";
       el("csSummary").value = cs.summary || "";
-      el("csMinSize").value = cs.setup.minSize || "";
-      el("csSubstrate").value = cs.setup.substrate || "";
-      el("csTemp").value = cs.setup.temperature || "";
-      el("csHumidity").value = cs.setup.humidity || "";
-      el("csLighting").value = cs.setup.lightingAndAccessories || "";
-      el("csMainDiet").value = cs.makanan.mainDiet || "";
-      el("csTreats").value = cs.makanan.treats || "";
-      el("csSupplements").value = cs.makanan.supplements || "";
-      el("csSchedule").value = cs.makanan.schedule || "";
-      el("csAvoid").value = cs.makanan.avoid || "";
-      el("csDaily").value = cs.perawatan.daily || "";
-      el("csWeekly").value = cs.perawatan.weekly || "";
-      el("csHandling").value = cs.perawatan.handling || "";
-      el("csHealthy").value = cs.perawatan.healthySigns || "";
-      el("csSick").value = cs.perawatan.sickSigns || "";
+      el("csMinSize").value = (cs.setup && cs.setup.minSize) || "";
+      el("csSubstrate").value = (cs.setup && cs.setup.substrate) || "";
+      el("csTemp").value = (cs.setup && cs.setup.temperature) || "";
+      el("csHumidity").value = (cs.setup && cs.setup.humidity) || "";
+      el("csLighting").value = (cs.setup && cs.setup.lightingAndAccessories) || "";
+      el("csMainDiet").value = (cs.makanan && cs.makanan.mainDiet) || "";
+      el("csTreats").value = (cs.makanan && cs.makanan.treats) || "";
+      el("csSupplements").value = (cs.makanan && cs.makanan.supplements) || "";
+      el("csSchedule").value = (cs.makanan && cs.makanan.schedule) || "";
+      el("csAvoid").value = (cs.makanan && cs.makanan.avoid) || "";
+      el("csDaily").value = (cs.perawatan && cs.perawatan.daily) || "";
+      el("csWeekly").value = (cs.perawatan && cs.perawatan.weekly) || "";
+      el("csHandling").value = (cs.perawatan && cs.perawatan.handling) || "";
+      el("csHealthy").value = (cs.perawatan && cs.perawatan.healthySigns) || "";
+      el("csSick").value = (cs.perawatan && cs.perawatan.sickSigns) || "";
       el("csTips").value = (cs.tips || []).join("\n");
+      setCsImagePreview(cs.image || "");
+      setCsAutoFillHint("Mode edit: ubah isian secara manual atau unggah foto baru.", false);
     } else {
       el("csFormTitle").textContent = "Tambah Caresheet Baru";
       el("csForm").reset();
       el("csId").value = "";
-      el("csImage").value = "assets/images/sugar-glider.jpg";
+      setCsImagePreview("");
     }
     el("csFormCard").hidden = false;
     el("csFormCard").scrollIntoView({ behavior: "smooth" });
   }
 
   function renderProfileForm() {
+    profileDirty = false;
     const p = data.profile;
     el("profBrand").value = p.brandName || "";
     el("profTagline").value = p.tagline || "";
@@ -260,14 +493,25 @@
     el("loginForm").addEventListener("submit", async function (ev) {
       ev.preventDefault();
       el("loginError").hidden = true;
-      const res = await store.auth.login(el("loginUsername").value, el("loginPassword").value);
+      const btn = submitButton(ev);
+      setButtonBusy(btn, true, "Memeriksa...");
+      let res;
+      try {
+        res = await store.auth.login(el("loginUsername").value, el("loginPassword").value);
+      } catch (err) {
+        res = { ok: false, error: "Gagal terhubung ke Supabase. Periksa koneksi internet." };
+      } finally {
+        setButtonBusy(btn, false);
+      }
       if (!res.ok) {
         el("loginError").textContent = res.error;
         el("loginError").hidden = false;
         return;
       }
+      // Tampilkan dashboard segera dari cache lokal, lalu segarkan dari Supabase di latar belakang.
       data = store.load().data;
       syncAuthView();
+      store.syncFromCloud().then(applyLatestCloudData);
     });
 
     el("logoutBtn").addEventListener("click", function () {
@@ -276,16 +520,20 @@
       syncAuthView();
     });
 
-    el("resetDataBtn").addEventListener("click", function () {
+    el("resetDataBtn").addEventListener("click", async function (ev) {
       if (!window.confirm("Kembalikan seluruh katalog, caresheet, profil, dan FAQ ke data awal?")) return;
+      const btn = ev.currentTarget;
+      setButtonBusy(btn, true, "Mereset...");
       const res = store.reset();
       data = res.data;
       if (res.ok) {
+        if (res.cloudPromise) await res.cloudPromise;
         renderAll();
         showToast("Seluruh data berhasil dikembalikan ke kondisi awal.", false);
       } else {
         showToast(res.error, true);
       }
+      setButtonBusy(btn, false);
     });
 
     // Tab navigation
@@ -319,8 +567,9 @@
       }
     });
 
-    el("animalForm").addEventListener("submit", function (ev) {
+    el("animalForm").addEventListener("submit", async function (ev) {
       ev.preventDefault();
+      const btn = submitButton(ev);
       const id = el("animalId").value;
       const imgValue = uploadedImageDataUrl || el("animalImageUrl").value.trim() || "assets/images/sugar-glider.jpg";
       const record = {
@@ -344,25 +593,26 @@
         data.animals.unshift(record);
       }
 
-      if (persist(id ? "Data hewan diperbarui." : "Hewan baru ditambahkan ke katalog.")) {
+      if (await persist(id ? "Data hewan diperbarui." : "Hewan baru ditambahkan ke katalog.", btn)) {
         el("animalFormCard").hidden = true;
         renderAnimals();
+        renderCsSpeciesSuggestions();
       }
     });
 
-    el("animalTableBody").addEventListener("change", function (ev) {
+    el("animalTableBody").addEventListener("change", async function (ev) {
       const sel = ev.target.closest("[data-status-id]");
       if (!sel) return;
       const id = sel.getAttribute("data-status-id");
       const item = data.animals.find(function (a) { return a.id === id; });
       if (!item) return;
       item.status = sel.value;
-      if (persist("Status " + item.name + " diubah ke " + item.status + ".")) {
+      if (await persist("Status " + item.name + " diubah ke " + item.status + ".")) {
         renderAnimals();
       }
     });
 
-    el("animalTableBody").addEventListener("click", function (ev) {
+    el("animalTableBody").addEventListener("click", async function (ev) {
       const editBtn = ev.target.closest("[data-edit-animal]");
       if (editBtn) {
         const target = data.animals.find(function (a) { return a.id === editBtn.getAttribute("data-edit-animal"); });
@@ -375,8 +625,9 @@
         if (!target) return;
         if (!window.confirm("Hapus " + target.name + " (" + target.morph + ") dari katalog?")) return;
         data.animals = data.animals.filter(function (a) { return a.id !== target.id; });
-        if (persist(target.name + " dihapus dari katalog.")) {
+        if (await persist(target.name + " dihapus dari katalog.")) {
           renderAnimals();
+          renderCsSpeciesSuggestions();
         }
       }
     });
@@ -385,8 +636,54 @@
     el("newCsBtn").addEventListener("click", function () { openCsForm(null); });
     el("cancelCsBtn").addEventListener("click", function () { el("csFormCard").hidden = true; });
 
-    el("csForm").addEventListener("submit", function (ev) {
+    el("csImageFile").addEventListener("change", async function (ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      try {
+        uploadedCsImageDataUrl = await store.resizeImageToDataUrl(file, 960, 0.78);
+        el("csImagePreview").src = uploadedCsImageDataUrl;
+        el("csImagePreview").hidden = false;
+      } catch (err) {
+        uploadedCsImageDataUrl = null;
+        ev.target.value = "";
+        showToast(err.message, true);
+      }
+    });
+
+    el("csForm").addEventListener("input", function (ev) {
+      const id = ev.target && ev.target.id;
+      if (!id) return;
+      if (id === "csSpecies") {
+        autoFillCaresheet(ev.target.value);
+        return;
+      }
+      if (CS_AUTO_FIELDS.indexOf(id) !== -1) {
+        csManualFields.add(id);
+        csAutoFilledFields.delete(id);
+      }
+    });
+
+    el("csForm").addEventListener("change", function (ev) {
+      const id = ev.target && ev.target.id;
+      if (!id) return;
+      if (id === "csSpecies") {
+        const template = findCaresheetTemplate(ev.target.value);
+        const animal = findCatalogAnimal(ev.target.value);
+        const canonical = template ? template.speciesName : (animal ? animal.name : "");
+        if (canonical) ev.target.value = canonical;
+        autoFillCaresheet(ev.target.value);
+        return;
+      }
+      if (id === "csImageFile") return;
+      if (CS_AUTO_FIELDS.indexOf(id) !== -1) {
+        csManualFields.add(id);
+        csAutoFilledFields.delete(id);
+      }
+    });
+
+    el("csForm").addEventListener("submit", async function (ev) {
       ev.preventDefault();
+      const btn = submitButton(ev);
       const id = el("csId").value;
       const record = {
         id: id || store.generateId("cs"),
@@ -394,7 +691,7 @@
         scientificName: el("csSci").value.trim(),
         category: el("csCategory").value.trim(),
         difficulty: el("csDifficulty").value.trim() || "Pemula",
-        image: el("csImage").value.trim() || "assets/images/sugar-glider.jpg",
+        image: uploadedCsImageDataUrl || el("csImage").value.trim() || "assets/images/sugar-glider.jpg",
         summary: el("csSummary").value.trim(),
         setup: {
           minSize: el("csMinSize").value.trim(),
@@ -426,13 +723,14 @@
         data.caresheets.push(record);
       }
 
-      if (persist(id ? "Caresheet diperbarui." : "Caresheet baru ditambahkan.")) {
+      if (await persist(id ? "Caresheet diperbarui." : "Caresheet baru ditambahkan.", btn)) {
         el("csFormCard").hidden = true;
         renderCaresheets();
+        renderCsSpeciesSuggestions();
       }
     });
 
-    el("csList").addEventListener("click", function (ev) {
+    el("csList").addEventListener("click", async function (ev) {
       const editBtn = ev.target.closest("[data-edit-cs]");
       if (editBtn) {
         const target = data.caresheets.find(function (c) { return c.id === editBtn.getAttribute("data-edit-cs"); });
@@ -445,15 +743,21 @@
         if (!target) return;
         if (!window.confirm("Hapus caresheet " + target.speciesName + "?")) return;
         data.caresheets = data.caresheets.filter(function (c) { return c.id !== target.id; });
-        if (persist("Caresheet " + target.speciesName + " dihapus.")) {
+        if (await persist("Caresheet " + target.speciesName + " dihapus.")) {
           renderCaresheets();
+          renderCsSpeciesSuggestions();
         }
       }
     });
 
     // Profile form
-    el("profileForm").addEventListener("submit", function (ev) {
+    el("profileForm").addEventListener("input", function () {
+      profileDirty = true;
+    });
+
+    el("profileForm").addEventListener("submit", async function (ev) {
       ev.preventDefault();
+      const btn = submitButton(ev);
       data.profile = {
         brandName: el("profBrand").value.trim(),
         tagline: el("profTagline").value.trim(),
@@ -470,13 +774,18 @@
         aboutParagraph2: el("profAbout2").value.trim(),
         shippingInfo: el("profShipping").value.trim()
       };
-      persist("Profil dan kontak usaha berhasil disimpan.");
+      if (await persist("Profil dan kontak usaha berhasil disimpan.", btn)) {
+        renderProfileForm();
+      }
     });
 
     // Password form
     el("passwordForm").addEventListener("submit", async function (ev) {
       ev.preventDefault();
+      const btn = submitButton(ev);
+      setButtonBusy(btn, true, "Memperbarui...");
       const res = await store.auth.updatePassword(el("curPass").value, el("newPass").value);
+      setButtonBusy(btn, false);
       if (!res.ok) {
         showToast(res.error, true);
         return;
@@ -489,8 +798,9 @@
     el("newFaqBtn").addEventListener("click", function () { openFaqForm(null); });
     el("cancelFaqBtn").addEventListener("click", function () { el("faqFormCard").hidden = true; });
 
-    el("faqForm").addEventListener("submit", function (ev) {
+    el("faqForm").addEventListener("submit", async function (ev) {
       ev.preventDefault();
+      const btn = submitButton(ev);
       const id = el("faqId").value;
       const record = {
         id: id || store.generateId("faq"),
@@ -503,13 +813,13 @@
       } else {
         data.faqs.push(record);
       }
-      if (persist(id ? "FAQ minPets diperbarui." : "FAQ minPets ditambahkan.")) {
+      if (await persist(id ? "FAQ minPets diperbarui." : "FAQ minPets ditambahkan.", btn)) {
         el("faqFormCard").hidden = true;
         renderFaqs();
       }
     });
 
-    el("faqList").addEventListener("click", function (ev) {
+    el("faqList").addEventListener("click", async function (ev) {
       const editBtn = ev.target.closest("[data-edit-faq]");
       if (editBtn) {
         const target = data.faqs.find(function (f) { return f.id === editBtn.getAttribute("data-edit-faq"); });
@@ -522,13 +832,36 @@
         if (!target) return;
         if (!window.confirm("Hapus FAQ ini?")) return;
         data.faqs = data.faqs.filter(function (f) { return f.id !== target.id; });
-        if (persist("FAQ dihapus.")) {
+        if (await persist("FAQ dihapus.")) {
           renderFaqs();
         }
       }
     });
   }
 
+  function hasOpenEditor() {
+    return !el("animalFormCard").hidden || !el("csFormCard").hidden || !el("faqFormCard").hidden;
+  }
+
+  // Terapkan data Supabase terbaru tanpa menimpa form yang sedang diedit pengguna.
+  function applyLatestCloudData(cloudData) {
+    if (!cloudData || !store.auth.isAuthenticated()) return;
+    if (hasOpenEditor()) return;
+    const latest = store.load().data;
+    let changed = false;
+    try {
+      changed = JSON.stringify(latest) !== JSON.stringify(data);
+    } catch (err) {
+      changed = true;
+    }
+    if (!changed) return;
+    data = latest;
+    if (!profileDirty) renderAll();
+  }
+
   bindEvents();
   syncAuthView();
+
+  // Sinkronkan data cloud terbaru tanpa mengganggu form yang sedang diedit.
+  store.syncFromCloud().then(applyLatestCloudData);
 })();
