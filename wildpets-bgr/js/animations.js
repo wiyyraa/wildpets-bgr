@@ -22,11 +22,12 @@
 
   function initSmoothScroll() {
     if (reduceMotion || !hasLenis) return null;
+    if (lenis) return lenis;
     const instance = new window.Lenis({
-      lerp: 0.09,
+      lerp: 0.08,
       smoothWheel: true,
-      wheelMultiplier: 0.92,
-      touchMultiplier: 1.35,
+      wheelMultiplier: 0.9,
+      touchMultiplier: 1.5,
       syncTouch: false,
       autoRaf: false
     });
@@ -35,9 +36,7 @@
       if (hasScrollTrigger) {
         instance.on("scroll", window.ScrollTrigger.update);
       }
-      window.gsap.ticker.add(function (time) {
-        instance.raf(time * 1000);
-      });
+      window.gsap.ticker.add((time) => instance.raf(time * 1000));
       window.gsap.ticker.lagSmoothing(0);
     } else {
       function raf(time) {
@@ -101,9 +100,9 @@
     window.AOS.init({
       once: true,
       disable: false,
-      duration: 500,
+      duration: 450,
       easing: "ease-out-cubic",
-      offset: 40,
+      offset: 60,
       delay: 0,
       mirror: false
     });
@@ -163,7 +162,7 @@
       gsap.fromTo(
         nearLayer,
         { yPercent: -5, force3D: true },
-        { yPercent: 8, ease: "none", force3D: true, scrollTrigger: Object.assign({}, scrollTriggerConfig, { scrub: 0.75 }) }
+        { yPercent: 8, ease: "none", force3D: true, scrollTrigger: scrollTriggerConfig }
       );
     }
 

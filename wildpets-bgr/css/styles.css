@@ -40,7 +40,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   overflow-x: clip;
 }
 
@@ -103,21 +102,19 @@ html:not(.aos-ready) [data-aos] {
   pointer-events: none;
 }
 
-/* Layer belakang: hutan tropis asli, bergerak lebih lambat saat scroll */
+/* Layer belakang: hutan tropis asli, bergerak lebih lambat saat scroll.
+   Tanpa filter/blend mode agar transform parallax tetap murni compositor GPU. */
 .forest-backdrop__layer--far {
   background-image: url("../assets/images/forest-bg-far.jpg");
   background-position: center;
   opacity: 1;
-  filter: brightness(1.2) saturate(1.06) contrast(1.02);
 }
 
-/* Layer depan: dedaunan hutan yang diblend halus dan dimask di bagian tengah */
+/* Layer depan: dedaunan hutan yang dimask di bagian tengah */
 .forest-backdrop__layer--near {
   background-image: url("../assets/images/forest-bg-near.jpg");
   background-position: center 42%;
-  opacity: 0.98;
-  filter: brightness(1.18) saturate(1.08);
-  mix-blend-mode: soft-light;
+  opacity: 0.78;
   -webkit-mask-image: radial-gradient(
     ellipse 72% 82% at 50% 46%,
     rgba(0, 0, 0, 0) 8%,
@@ -134,21 +131,34 @@ html:not(.aos-ready) [data-aos] {
   );
 }
 
+/* Overlay statis: pengganti filter brightness/blend pada layer foto yang bergerak */
 .forest-backdrop__vignette {
   position: absolute;
   inset: 0;
   background:
     radial-gradient(
-      ellipse 90% 72% at 50% 38%,
-      rgba(8, 22, 16, 0.14) 0%,
-      rgba(8, 22, 16, 0.06) 58%,
+      ellipse 90% 70% at 50% 36%,
+      rgba(176, 238, 200, 0.1) 0%,
+      rgba(150, 216, 176, 0.045) 56%,
       transparent 100%
     ),
     linear-gradient(
       180deg,
-      rgba(8, 22, 16, 0.12) 0%,
-      rgba(8, 22, 16, 0.18) 50%,
-      rgba(6, 18, 14, 0.24) 100%
+      rgba(166, 228, 190, 0.05) 0%,
+      rgba(150, 216, 176, 0.025) 50%,
+      rgba(140, 205, 168, 0) 100%
+    ),
+    radial-gradient(
+      ellipse 90% 72% at 50% 38%,
+      rgba(8, 22, 16, 0.08) 0%,
+      rgba(8, 22, 16, 0.03) 58%,
+      transparent 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 22, 16, 0.08) 0%,
+      rgba(8, 22, 16, 0.14) 50%,
+      rgba(6, 18, 14, 0.2) 100%
     );
 }
 
@@ -960,6 +970,7 @@ textarea {
   overscroll-behavior-x: contain;
   padding: 8px 6px 14px;
   margin: -8px -6px 0;
+  transition: none;
   scrollbar-width: thin;
   scrollbar-color: rgba(24, 61, 50, 0.38) transparent;
 }
