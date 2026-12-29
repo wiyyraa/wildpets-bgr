@@ -249,10 +249,24 @@
               <div class="category-bar" id="categoryBar" role="group" aria-label="Filter kategori hewan"></div>
             </div>
 
-            <div class="catalog-grid" id="catalogGrid" aria-live="polite">
-              <div class="state-box">
-                <h3>Memuat koleksi hewan</h3>
-                <p>Sebentar, data katalog sedang disiapkan.</p>
+            <div class="catalog-carousel" id="catalogCarousel">
+              <div class="catalog-grid" id="catalogGrid" role="region" aria-label="Daftar hewan katalog, geser ke kiri atau kanan" aria-live="polite" tabindex="0">
+                <div class="state-box">
+                  <h3>Memuat koleksi hewan</h3>
+                  <p>Sebentar, data katalog sedang disiapkan.</p>
+                </div>
+              </div>
+
+              <div class="catalog-carousel__controls" id="catalogCarouselControls" hidden>
+                <button type="button" class="carousel-btn" id="catalogPrevBtn" aria-label="Geser katalog ke kiri" aria-controls="catalogGrid" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+                <div class="catalog-carousel__progress" aria-hidden="true">
+                  <span id="catalogProgressBar"></span>
+                </div>
+                <button type="button" class="carousel-btn" id="catalogNextBtn" aria-label="Geser katalog ke kanan" aria-controls="catalogGrid" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
               </div>
             </div>
           </div>
@@ -321,11 +335,7 @@
       </div>
 
       <div class="footer-bottom">
-        <p style="margin: 0;">&copy; <span id="footerYear">2026</span> wildpets.bgr. Data contoh kontak dan foto placeholder dapat diubah di dashboard Admin.</p>
-        <a href="admin.html" class="admin-lock-link" aria-label="Masuk ke halaman Admin wildpets.bgr">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          <span>Admin</span>
-        </a>
+        <p style="margin: 0;">&copy; <span id="footerYear">2026</span> wildpets.bgr. All rights reserved.</p>
       </div>
     </div>
   </footer>
