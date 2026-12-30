@@ -18,6 +18,8 @@ window.loadWildpetsFromSupabase = async function () {
     if (!data || !data.data) {
       return window.WILDPETS_DEFAULT_DATA;
     }
+    // Data disimpan sebagai satu JSONB; bagian highlights ikut tersimpan otomatis.
+    // Normalisasi fallback dilakukan di store.js agar data lama tetap mendapat default keunggulan.
     return data.data;
   } catch (err) {
     console.warn('Gagal memuat data Supabase, memakai cache lokal:', err);

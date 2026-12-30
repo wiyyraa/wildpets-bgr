@@ -20,6 +20,40 @@ window.WILDPETS_DEFAULT_DATA = {
 
   categories: ["Semua", "Mamalia", "Gliridae", "Reptil", "Rodentia", "Aves", "Amfibi"],
 
+  highlights: {
+    title: "Kenapa mulai adopsi lewat wildpets.bgr",
+    subtitle: "Mulai dari kesiapan kandang sampai pendampingan pakan harian.",
+    cards: [
+      {
+        id: "highlight-captive-bred",
+        icon: "leaf",
+        title: "Captive-bred & terpantau makan",
+        description: "Semua individu berasal dari penangkaran legal dan melewati masa adaptasi kandang. Kami pastikan makan lancar dan aktif sebelum serah terima di Bogor.",
+        buttonLabel: "Cek Stok Tersedia",
+        buttonUrl: "#katalog",
+        variant: "gold"
+      },
+      {
+        id: "highlight-caresheet",
+        icon: "book",
+        title: "Panduan caresheet lengkap",
+        description: "Ukuran minimal kandang, suhu ruangan, racikan pakan, pantangan, sampai tanda hewan sehat atau sakit disusun rapi per spesies.",
+        buttonLabel: "Buka Panduan",
+        buttonUrl: "#caresheet",
+        variant: "light"
+      },
+      {
+        id: "highlight-minpets",
+        icon: "chat",
+        title: "Konsultasi minPets 24 jam",
+        description: "Butuh cek ketersediaan Sugar Glider atau setup kandang Dormice malam-malam? Tanyakan langsung lewat widget chat atau lanjut ke WhatsApp admin.",
+        buttonLabel: "Mulai Chat",
+        buttonUrl: "#chat",
+        variant: "light"
+      }
+    ]
+  },
+
   animals: [
     {
       id: "sg-classic-01",

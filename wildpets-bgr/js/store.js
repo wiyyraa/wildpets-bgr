@@ -18,6 +18,42 @@
     return "https://wa.me/" + clean + "?text=" + encodeURIComponent(message);
   }
 
+  function normalizeHighlightVariant(variant) {
+    const value = String(variant || "").toLowerCase();
+    if (value === "gold" || value === "featured" || value === "emas" || value === "kuning") return "gold";
+    return "light";
+  }
+
+  function normalizeHighlights(raw) {
+    const defaults = deepClone(window.WILDPETS_DEFAULT_DATA.highlights || {
+      title: "",
+      subtitle: "",
+      cards: []
+    });
+    if (!raw || typeof raw !== "object") return defaults;
+
+    const rawCards = Array.isArray(raw.cards) ? raw.cards : defaults.cards;
+    return {
+      title: typeof raw.title === "string" ? raw.title : defaults.title,
+      subtitle: typeof raw.subtitle === "string" ? raw.subtitle : defaults.subtitle,
+      cards: rawCards.map(function (card, index) {
+        const fallback = defaults.cards[index] || defaults.cards[0] || {};
+        const item = card && typeof card === "object" ? card : {};
+        const variant = item.variant != null ? normalizeHighlightVariant(item.variant)
+          : normalizeHighlightVariant(fallback.variant);
+        return {
+          id: String(item.id || ("highlight-" + (index + 1))),
+          icon: String(item.icon || fallback.icon || "leaf"),
+          title: String(item.title != null ? item.title : (fallback.title || "")),
+          description: String(item.description != null ? item.description : (fallback.description || "")),
+          buttonLabel: String(item.buttonLabel != null ? item.buttonLabel : (fallback.buttonLabel || "")),
+          buttonUrl: String(item.buttonUrl != null ? item.buttonUrl : (fallback.buttonUrl || "")),
+          variant: variant
+        };
+      })
+    };
+  }
+
   function validateStoreData(parsed) {
     if (!parsed || !parsed.profile || !Array.isArray(parsed.animals) || !Array.isArray(parsed.caresheets)) {
       return null;
@@ -28,6 +64,7 @@
     if (!Array.isArray(parsed.categories)) {
       parsed.categories = deepClone(window.WILDPETS_DEFAULT_DATA.categories);
     }
+    parsed.highlights = normalizeHighlights(parsed.highlights);
     return parsed;
   }
 

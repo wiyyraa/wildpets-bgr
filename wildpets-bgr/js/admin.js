@@ -7,6 +7,7 @@
   let csManualFields = new Set();
   let csAutoFilledFields = new Set();
   let profileDirty = false;
+  let highlightsDirty = false;
 
   const CS_AUTO_FIELDS = [
     "csSci", "csCategory", "csDifficulty", "csSummary",
@@ -93,6 +94,7 @@
     renderAnimals();
     renderCaresheets();
     renderCsSpeciesSuggestions();
+    renderHighlights();
     renderProfileForm();
     renderFaqs();
   }
@@ -430,6 +432,84 @@
     el("csFormCard").scrollIntoView({ behavior: "smooth" });
   }
 
+  function normalizeHighlightVariant(variant) {
+    const value = String(variant || "").toLowerCase();
+    return (value === "gold" || value === "featured" || value === "emas" || value === "kuning") ? "gold" : "light";
+  }
+
+  function getHighlightsData() {
+    const defaults = (window.WILDPETS_DEFAULT_DATA && window.WILDPETS_DEFAULT_DATA.highlights) || {
+      title: "",
+      subtitle: "",
+      cards: []
+    };
+    if (!data.highlights || typeof data.highlights !== "object") {
+      data.highlights = {
+        title: defaults.title || "",
+        subtitle: defaults.subtitle || "",
+        cards: (defaults.cards || []).map(function (card) { return Object.assign({}, card); })
+      };
+    }
+    if (!Array.isArray(data.highlights.cards)) data.highlights.cards = [];
+    return data.highlights;
+  }
+
+  function renderHighlights() {
+    const highlights = getHighlightsData();
+    highlightsDirty = false;
+    el("highlightSectionTitle").value = highlights.title || "";
+    el("highlightSectionSubtitle").value = highlights.subtitle || "";
+
+    const list = el("highlightList");
+    const cards = highlights.cards;
+    if (!cards.length) {
+      list.innerHTML = '<div class="card empty-state">Belum ada kartu keunggulan. Klik "+ Tambah Kartu" untuk mulai mengisi.</div>';
+      return;
+    }
+
+    const iconLabels = { leaf: "Daun", book: "Buku", chat: "Chat" };
+    list.innerHTML = cards.map(function (card) {
+      const variantLabel = normalizeHighlightVariant(card.variant) === "gold" ? "Emas / Kuning" : "Putih Bersih";
+      return (
+        '<div class="item-card">' +
+          '<div style="flex: 1; min-width: 220px;">' +
+            "<strong>" + escapeHtml(card.title) + "</strong>" +
+            "<p>" + escapeHtml(card.description) + "</p>" +
+            '<p style="color: #1F4D3F; font-weight: 600;">Ikon: ' + escapeHtml(iconLabels[card.icon] || card.icon || "Daun") +
+              " · Tema: " + variantLabel +
+              " · Tombol: " + escapeHtml(card.buttonLabel || "-") +
+              " (" + escapeHtml(card.buttonUrl || "-") + ")</p>" +
+          "</div>" +
+          '<div class="row-actions">' +
+            '<button type="button" class="btn btn-outline" data-edit-highlight="' + escapeHtml(card.id) + '">Edit</button>' +
+            '<button type="button" class="btn btn-danger" data-del-highlight="' + escapeHtml(card.id) + '">Hapus</button>' +
+          "</div>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function openHighlightForm(card) {
+    if (card) {
+      el("highlightFormTitle").textContent = "Edit Kartu: " + card.title;
+      el("highlightId").value = card.id || "";
+      el("highlightIcon").value = card.icon || "leaf";
+      el("highlightVariant").value = normalizeHighlightVariant(card.variant);
+      el("highlightTitle").value = card.title || "";
+      el("highlightDescription").value = card.description || "";
+      el("highlightButtonLabel").value = card.buttonLabel || "";
+      el("highlightButtonUrl").value = card.buttonUrl || "";
+    } else {
+      el("highlightFormTitle").textContent = "Tambah Kartu Keunggulan";
+      el("highlightForm").reset();
+      el("highlightId").value = "";
+      el("highlightIcon").value = "leaf";
+      el("highlightVariant").value = "light";
+    }
+    el("highlightFormCard").hidden = false;
+    el("highlightFormCard").scrollIntoView({ behavior: "smooth" });
+  }
+
   function renderProfileForm() {
     profileDirty = false;
     const p = data.profile;
@@ -521,7 +601,7 @@
     });
 
     el("resetDataBtn").addEventListener("click", async function (ev) {
-      if (!window.confirm("Kembalikan seluruh katalog, caresheet, profil, dan FAQ ke data awal?")) return;
+      if (!window.confirm("Kembalikan seluruh katalog, caresheet, keunggulan beranda, profil, dan FAQ ke data awal?")) return;
       const btn = ev.currentTarget;
       setButtonBusy(btn, true, "Mereset...");
       const res = store.reset();
@@ -750,6 +830,77 @@
       }
     });
 
+    // Highlights (Keunggulan Beranda) heading & cards CRUD
+    el("highlightsHeadingForm").addEventListener("input", function () {
+      highlightsDirty = true;
+    });
+
+    el("highlightsHeadingForm").addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      const btn = submitButton(ev);
+      const highlights = getHighlightsData();
+      highlights.title = el("highlightSectionTitle").value.trim();
+      highlights.subtitle = el("highlightSectionSubtitle").value.trim();
+      if (await persist("Judul dan subjudul section keunggulan disimpan.", btn)) {
+        renderHighlights();
+      }
+    });
+
+    el("newHighlightBtn").addEventListener("click", function () { openHighlightForm(null); });
+    el("cancelHighlightBtn").addEventListener("click", function () { el("highlightFormCard").hidden = true; });
+
+    el("highlightForm").addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      const btn = submitButton(ev);
+      const id = el("highlightId").value;
+      const highlights = getHighlightsData();
+      const buttonLabel = el("highlightButtonLabel").value.trim();
+      const buttonUrl = el("highlightButtonUrl").value.trim() || (buttonLabel ? "#kontak" : "");
+      const record = {
+        id: id || store.generateId("highlight"),
+        icon: el("highlightIcon").value || "leaf",
+        title: el("highlightTitle").value.trim(),
+        description: el("highlightDescription").value.trim(),
+        buttonLabel: buttonLabel,
+        buttonUrl: buttonUrl,
+        variant: normalizeHighlightVariant(el("highlightVariant").value)
+      };
+
+      if (id) {
+        highlights.cards = highlights.cards.map(function (card) { return card.id === id ? record : card; });
+      } else {
+        highlights.cards.push(record);
+      }
+
+      if (await persist(id ? "Kartu keunggulan diperbarui." : "Kartu keunggulan baru ditambahkan.", btn)) {
+        el("highlightFormCard").hidden = true;
+        renderHighlights();
+      }
+    });
+
+    el("highlightList").addEventListener("click", async function (ev) {
+      const editBtn = ev.target.closest("[data-edit-highlight]");
+      if (editBtn) {
+        const target = getHighlightsData().cards.find(function (card) {
+          return card.id === editBtn.getAttribute("data-edit-highlight");
+        });
+        if (target) openHighlightForm(target);
+        return;
+      }
+      const delBtn = ev.target.closest("[data-del-highlight]");
+      if (!delBtn) return;
+      const target = getHighlightsData().cards.find(function (card) {
+        return card.id === delBtn.getAttribute("data-del-highlight");
+      });
+      if (!target) return;
+      if (!window.confirm("Hapus kartu keunggulan \"" + target.title + "\"?")) return;
+      const highlights = getHighlightsData();
+      highlights.cards = highlights.cards.filter(function (card) { return card.id !== target.id; });
+      if (await persist("Kartu keunggulan dihapus.")) {
+        renderHighlights();
+      }
+    });
+
     // Profile form
     el("profileForm").addEventListener("input", function () {
       profileDirty = true;
@@ -840,7 +991,7 @@
   }
 
   function hasOpenEditor() {
-    return !el("animalFormCard").hidden || !el("csFormCard").hidden || !el("faqFormCard").hidden;
+    return !el("animalFormCard").hidden || !el("csFormCard").hidden || !el("faqFormCard").hidden || !el("highlightFormCard").hidden;
   }
 
   // Terapkan data Supabase terbaru tanpa menimpa form yang sedang diedit pengguna.
@@ -856,7 +1007,7 @@
     }
     if (!changed) return;
     data = latest;
-    if (!profileDirty) renderAll();
+    if (!profileDirty && !highlightsDirty) renderAll();
   }
 
   bindEvents();

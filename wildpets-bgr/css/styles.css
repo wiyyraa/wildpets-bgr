@@ -2074,6 +2074,10 @@ textarea {
     grid-template-columns: 1.15fr 1fr 1fr;
   }
 
+  .pillars-grid--many {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .about-banner {
     grid-template-columns: 1fr 1.12fr;
   }

@@ -19,7 +19,7 @@
         <img src="assets/wildpets-logo.jpg" alt="Logo wildpets.bgr" width="54" height="54">
         <div>
           <h1 id="loginTitle">Admin wildpets.bgr</h1>
-          <p>Kelola katalog, caresheet, kontak, dan FAQ minPets</p>
+          <p>Kelola katalog, caresheet, keunggulan beranda, kontak, dan FAQ minPets</p>
         </div>
       </div>
 
@@ -68,6 +68,7 @@
       <nav class="admin-tabs" role="tablist" aria-label="Menu pengelolaan admin">
         <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-tab="animals">Katalog Hewan</button>
         <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="caresheets">Panduan Caresheet</button>
+        <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="highlights">Keunggulan</button>
         <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="profile">Profil &amp; Kontak</button>
         <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="faqs">FAQ minPets</button>
       </nav>
@@ -293,7 +294,81 @@
         <div class="list-stack" id="csList"></div>
       </section>
 
-      <!-- Tab 3: Profil & Kontak Usaha -->
+      <!-- Tab 3: Keunggulan Beranda -->
+      <section class="admin-panel" id="panel-highlights" role="tabpanel" hidden>
+        <div class="card">
+          <h3>Judul &amp; Subjudul Section</h3>
+          <form id="highlightsHeadingForm">
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="highlightSectionTitle">Judul Section *</label>
+                <input id="highlightSectionTitle" type="text" required placeholder="Kenapa mulai adopsi lewat wildpets.bgr">
+              </div>
+              <div class="field span-2">
+                <label for="highlightSectionSubtitle">Subjudul Section</label>
+                <textarea id="highlightSectionSubtitle" placeholder="Mulai dari kesiapan kandang sampai pendampingan pakan harian."></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-forest">Simpan Judul &amp; Subjudul</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="section-bar">
+          <h2>Kartu Keunggulan Beranda</h2>
+          <button type="button" class="btn btn-gold" id="newHighlightBtn">+ Tambah Kartu</button>
+        </div>
+
+        <div class="card" id="highlightFormCard" hidden>
+          <h3 id="highlightFormTitle">Tambah Kartu Keunggulan</h3>
+          <form id="highlightForm">
+            <input type="hidden" id="highlightId">
+            <div class="form-grid">
+              <div class="field">
+                <label for="highlightIcon">Ikon *</label>
+                <select id="highlightIcon" required>
+                  <option value="leaf">Daun (Captive-bred / alam)</option>
+                  <option value="book">Buku (Panduan / caresheet)</option>
+                  <option value="chat">Chat (Konsultasi)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="highlightVariant">Tema Warna Kartu *</label>
+                <select id="highlightVariant" required>
+                  <option value="gold">Emas / Kuning</option>
+                  <option value="light">Putih Bersih</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <label for="highlightTitle">Judul Kartu *</label>
+                <input id="highlightTitle" type="text" required placeholder="Contoh: Captive-bred &amp; terpantau makan">
+              </div>
+              <div class="field span-2">
+                <label for="highlightDescription">Deskripsi *</label>
+                <textarea id="highlightDescription" required placeholder="Tulis penjelasan singkat kartu keunggulan..."></textarea>
+              </div>
+              <div class="field">
+                <label for="highlightButtonLabel">Label Tombol</label>
+                <input id="highlightButtonLabel" type="text" placeholder="Contoh: Cek Stok Tersedia">
+              </div>
+              <div class="field">
+                <label for="highlightButtonUrl">Tujuan Tombol / URL</label>
+                <input id="highlightButtonUrl" type="text" placeholder="#katalog">
+                <span class="field-hint">Gunakan #katalog, #caresheet, #kontak, #chat (membuka chat minPets), atau URL lengkap.</span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-forest">Simpan Kartu</button>
+              <button type="button" class="btn btn-outline" id="cancelHighlightBtn">Batal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="list-stack" id="highlightList"></div>
+      </section>
+
+      <!-- Tab 4: Profil & Kontak Usaha -->
       <section class="admin-panel" id="panel-profile" role="tabpanel" hidden>
         <div class="card">
           <h3>Profil Usaha &amp; Kontak Bogor</h3>
@@ -382,7 +457,7 @@
         </div>
       </section>
 
-      <!-- Tab 4: Pengetahuan / FAQ minPets -->
+      <!-- Tab 5: Pengetahuan / FAQ minPets -->
       <section class="admin-panel" id="panel-faqs" role="tabpanel" hidden>
         <div class="section-bar">
           <h2>Pengetahuan &amp; FAQ minPets</h2>

@@ -49,6 +49,17 @@
       .replace(/'/g, "&#39;");
   }
 
+  const HIGHLIGHT_ICON_SVGS = {
+    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4.5 2.2 7.5 6.3 7.5 11.2 0 3.7-3 6.8-7.5 6.8S4.5 17.9 4.5 14.2C4.5 9.3 7.5 5.2 12 3z"/><path d="M12 8v10M12 13c2-2 4-2.5 5.5-2.5"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8M8 11h6"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+  };
+
+  function normalizeHighlightVariant(variant) {
+    const value = String(variant || "").toLowerCase();
+    return (value === "gold" || value === "featured" || value === "emas" || value === "kuning") ? "gold" : "light";
+  }
+
   function resolveImageSrc(item, collectionKey) {
     const raw = String((item && item.image) || "").trim();
     if (raw && !/^blob:/i.test(raw)) return raw;
@@ -109,6 +120,57 @@
     }
   }
 
+  function renderHighlights(withReveal) {
+    const titleEl = el("pillars-title");
+    const subtitleEl = el("pillars-subtitle");
+    const grid = el("pillarsGrid");
+    if (!titleEl || !subtitleEl || !grid) return;
+
+    const fallback = (window.WILDPETS_DEFAULT_DATA && window.WILDPETS_DEFAULT_DATA.highlights) || {};
+    const section = appData.highlights && typeof appData.highlights === "object" ? appData.highlights : fallback;
+    const cards = Array.isArray(section.cards) ? section.cards : [];
+
+    titleEl.textContent = section.title || fallback.title || "";
+    subtitleEl.textContent = section.subtitle != null ? section.subtitle : (fallback.subtitle || "");
+    grid.classList.toggle("pillars-grid--many", cards.length > 3);
+
+    if (!cards.length) {
+      grid.innerHTML = '<div class="state-box"><h3>Belum ada poin keunggulan</h3><p>Poin keunggulan akan tampil di sini setelah ditambahkan.</p></div>';
+      if (withReveal) refreshRevealAnimations();
+      return;
+    }
+
+    grid.innerHTML = cards.map(function (card, index) {
+      const variant = normalizeHighlightVariant(card && card.variant);
+      const variantClass = variant === "gold" ? "pillar-card--featured" : "pillar-card--light";
+      const iconKey = String((card && card.icon) || "leaf");
+      const iconSvg = HIGHLIGHT_ICON_SVGS[iconKey] || HIGHLIGHT_ICON_SVGS.leaf;
+      const buttonLabel = String((card && card.buttonLabel) || "").trim();
+      const buttonUrl = String((card && card.buttonUrl) || "").trim() || "#kontak";
+      const buttonClass = "btn btn-sm " + (variant === "gold" ? "btn-forest" : "btn-outline-dark");
+      let buttonHtml = "";
+      if (buttonLabel) {
+        if (buttonUrl === "#chat") {
+          buttonHtml = '<button type="button" class="' + buttonClass + '" data-open-chat>' + escapeHtml(buttonLabel) + "</button>";
+        } else {
+          buttonHtml = '<a href="' + escapeHtml(buttonUrl) + '" class="' + buttonClass + '">' + escapeHtml(buttonLabel) + "</a>";
+        }
+      }
+      return (
+        '<article class="pillar-card ' + variantClass + '" data-aos="fade-up" data-aos-delay="' + Math.min(index * 100, 300) + '">' +
+          "<div>" +
+            '<span class="pillar-card__icon" aria-hidden="true">' + iconSvg + "</span>" +
+            "<h3>" + escapeHtml((card && card.title) || "") + "</h3>" +
+            "<p>" + escapeHtml((card && card.description) || "") + "</p>" +
+          "</div>" +
+          "<div>" + buttonHtml + "</div>" +
+        "</article>"
+      );
+    }).join("");
+
+    if (withReveal) refreshRevealAnimations();
+  }
+
   function renderCategories() {
     store.syncCategories(appData);
     const bar = el("categoryBar");
@@ -142,7 +204,7 @@
       : "Menampilkan " + items.length + " dari " + total + " hewan";
 
     if (total === 0) {
-      grid.innerHTML = '<div class="state-box"><h3>Belum ada data hewan di katalog</h3><p>Tambahkan hewan pertama melalui halaman Admin untuk menampilkannya di sini.</p><a class="btn btn-forest btn-sm" href="admin.html">Buka Halaman Admin</a></div>';
+      grid.innerHTML = '<div class="state-box"><h3>Belum ada data hewan di katalog</h3><p>Koleksi hewan akan tampil di sini setelah data ditambahkan.</p></div>';
       return;
     }
 
@@ -272,7 +334,7 @@
 
     if (!appData.caresheets.length) {
       strip.innerHTML = "";
-      reader.innerHTML = '<div class="state-box"><h3>Belum ada caresheet</h3><p>Tambahkan panduan perawatan hewan melalui halaman Admin.</p><a class="btn btn-forest btn-sm" href="admin.html">Buka Halaman Admin</a></div>';
+      reader.innerHTML = '<div class="state-box"><h3>Belum ada caresheet</h3><p>Panduan perawatan hewan akan tampil di sini setelah data ditambahkan.</p></div>';
       return;
     }
 
@@ -539,9 +601,10 @@
       }
     });
 
-    // Global open-chat triggers
-    document.querySelectorAll("[data-open-chat]").forEach(function (btn) {
-      btn.addEventListener("click", openChat);
+    // Global open-chat triggers (delegated so kartu keunggulan dinamis tetap berfungsi)
+    document.addEventListener("click", function (ev) {
+      const trigger = ev.target && ev.target.closest ? ev.target.closest("[data-open-chat]") : null;
+      if (trigger) openChat();
     });
     el("chatFab").addEventListener("click", function () {
       if (state.chatOpen) closeChat();
@@ -601,12 +664,14 @@
       state.activeCsTab = "setup";
     }
     renderProfile();
+    renderHighlights(true);
     renderCategories();
     renderCatalog(true);
     renderCaresheets();
   }
 
   renderProfile();
+  renderHighlights(false);
   renderCategories();
   renderCatalog(true);
   renderCaresheets();
